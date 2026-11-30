@@ -40,17 +40,20 @@ export default function useHeroCinema(ref) {
       const intro = sec.querySelector('.hero-intro')
       const fundo = sec.querySelector('.hero-intro-fundo')
       const estrela = sec.querySelector('.hero-intro-estrela')
+      const mini = sec.querySelector('.hero-intro-mini')
 
       /* o CSS centraliza logo, luz e estrela com translate(-50%); o GSAP assume esses transforms */
       gsap.set(marcas, { x: 0, xPercent: -50 })
       gsap.set(luz, { x: 0, xPercent: -50, rotation: -12 })
-      gsap.set(estrela, { x: 0, y: 0, xPercent: -50, yPercent: -50 })
+      gsap.set([estrela, mini], { x: 0, y: 0, xPercent: -50, yPercent: -50, transformOrigin: '50% 50%' })
 
-      /* a estrela é desenhada enorme (para ficar nítida ao encher a tela) e começa pequena */
-      const pequena = Math.min(110, window.innerWidth * 0.22) / estrela.getBoundingClientRect().width
+      /* duas estrelas: a pequena é desenhada no tamanho real (nítida) para a parte em que gira no
+         centro; a grande (enorme, para ficar nítida ao encher a tela) assume no começo do mergulho */
+      const pequena = mini.getBoundingClientRect().width / estrela.getBoundingClientRect().width
 
       /* estado inicial (antes do primeiro quadro) */
-      gsap.set(estrela, { scale: pequena * 0.3, rotation: -160, opacity: 0, transformOrigin: '50% 50%' })
+      gsap.set(mini, { scale: 0.3, rotation: -160, opacity: 0 })
+      gsap.set(estrela, { scale: pequena * 0.82, rotation: 18, opacity: 0 })
       gsap.set(luz, { opacity: 0, scaleY: 0.5 })
       gsap.set(marcas, { opacity: 0, yPercent: 26, scale: 1.04 })
       gsap.set(foto, { scale: 1.14 })
@@ -60,9 +63,11 @@ export default function useHeroCinema(ref) {
       const tl = gsap.timeline({ paused: true, defaults: { ease: 'expo.out' } })
       tl
         /* 1) a estrela surge girando e se encaixa no centro */
-        .to(estrela, { scale: pequena, rotation: 0, opacity: 1, duration: 0.9 }, 0)
+        .to(mini, { scale: 1, rotation: 0, opacity: 1, duration: 0.9 }, 0)
         /* 2) respira para trás e a câmera mergulha nela até a tela ficar verde */
-        .to(estrela, { scale: pequena * 0.82, rotation: 18, duration: 0.25, ease: 'power2.inOut' }, 0.85)
+        .to(mini, { scale: 0.82, rotation: 18, duration: 0.25, ease: 'power2.inOut' }, 0.85)
+        .set(mini, { opacity: 0 }, 1.1)
+        .set(estrela, { opacity: 1 }, 1.1)
         .to(estrela, { scale: 2.4, rotation: 70, duration: 0.75, ease: 'expo.in' }, 1.1)
         .set(fundo, { opacity: 0 }, 1.82)
         /* 3) o verde se desfaz e revela a capa */

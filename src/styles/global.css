@@ -1860,3 +1860,6 @@ html.lenis,html.lenis body{height:auto}
   /* a linha do tempo fica acima da barra flutuante (que fica no rodapé, ao centro) */
   .proc .proc-stage{padding-bottom:104px !important;overflow:clip}
 }
+/* estrela pequena da abertura: desenhada no tamanho real para ficar nítida (sem will-change,
+   para o navegador redesenhar as bordas a cada quadro em vez de esticar uma imagem) */
+.hero-intro-mini{position:absolute;left:50%;top:50%;width:min(110px,22vw);height:min(110px,22vw);fill:#6DC249;shape-rendering:geometricPrecision}
