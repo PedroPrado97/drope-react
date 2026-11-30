@@ -1896,3 +1896,16 @@ html.lenis,html.lenis body{height:auto}
   .rd-cta{width:100%;justify-content:space-between}
 }
 @media (max-width:420px){ .rd-colunas{grid-template-columns:1fr} }
+
+/* ===== Celular: prisma e dúvidas como partes normais da página (sem camada fixa) ===== */
+@media (max-width:900px){
+  .bm{height:auto !important}
+  .bm-stage{position:relative !important;height:78svh !important;min-height:460px !important}
+  .bm-expand{display:none !important}
+  .bm-faq-inline{background:#ffffff;padding:56px 20px 72px}
+  .bm-faq-inline .bm-faq{width:auto;height:auto;padding:0;display:block}
+  .bm-faq-inline .bm-faq-titulo{margin:0 0 24px}
+}
+/* celular: o título "5 movimentos" volta a ficar preso no topo enquanto as etapas passam
+   (o redesenho tinha posto position:relative nele) */
+@media (max-width:900px){ .proc .proc-head{position:sticky !important;top:0;z-index:6} }

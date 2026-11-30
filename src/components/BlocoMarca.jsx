@@ -11,6 +11,7 @@ gsap.registerPlugin(ScrollTrigger)
    Depois, ao rolar, a pequena imagem ao lado de "algo" se expande, suavemente e de forma
    reversível, até ocupar a tela toda. Sobre ela aparecem as dúvidas frequentes. */
 /* Imagem que fica ao lado de "algo" e se expande até a tela inteira */
+const CELULAR = '(max-width: 900px)'
 const FOTO_EXPANSAO = '/media/bloco/drope-1.webp'
 
 const LATERAIS = [
@@ -61,11 +62,32 @@ export default function BlocoMarca() {
   const secRef = useRef(null)
   const faqRef = useRef(null)
   const [aberta, setAberta] = useState(-1)
+  /* no celular as dúvidas são uma parte normal da página (logo abaixo do prisma), sem a camada
+     fixa por cima da tela: assim nada pode ficar preso na frente do formulário */
+  const [celular, setCelular] = useState(() => window.matchMedia(CELULAR).matches)
+  useEffect(() => {
+    const mq = window.matchMedia(CELULAR)
+    const mudar = () => setCelular(mq.matches)
+    mq.addEventListener('change', mudar)
+    return () => mq.removeEventListener('change', mudar)
+  }, [])
 
   useEffect(() => {
     const sec = secRef.current
     if (!sec) return
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    if (celular) {
+      /* celular: só o giro do prisma, quando a seção aparece na tela */
+      const cubo = sec.querySelector('.bm-cubo')
+      const giro = gsap.fromTo(cubo, { rotationX: 0 }, { rotationX: -360 * 2, duration: 3.6, ease: 'power2.out', paused: true })
+      const io = new IntersectionObserver(([e]) => {
+        if (e.isIntersecting) giro.restart()
+        else giro.pause(0)
+      }, { threshold: 0.6 })
+      io.observe(sec.querySelector('.bm-stage'))
+      return () => { io.disconnect(); giro.kill(); gsap.set(cubo, { clearProps: 'transform' }) }
+    }
 
     const ctx = gsap.context(() => {
       const cubo = sec.querySelector('.bm-cubo')
@@ -111,46 +133,78 @@ export default function BlocoMarca() {
       }
       desenhar(0)
 
-      const expansao = ScrollTrigger.create({
-        trigger: sec,
-        start: 'top top',
-        end: 'bottom bottom',
-        onUpdate: () => aplicar(),
-      })
+      /* Tudo abaixo é decidido pela posição REAL da seção na tela, medida a cada rolagem.
+         Antes eram marcos do ScrollTrigger calculados no carregamento; no celular a altura da
+         página muda depois (imagens, vídeos, iPhone 3D), os marcos ficavam velhos e o quadro de
+         dúvidas não recebia o aviso de sair, ficando preso na frente do formulário. */
+      const progresso = () => {
+        const r = sec.getBoundingClientRect()
+        return clamp(-r.top / Math.max(r.height - window.innerHeight, 1))
+      }
       const aplicar = () => {
-        const alvo = giroFeito ? expansao.progress : 0
+        const alvo = giroFeito ? progresso() : 0
         gsap.to(estado, { p: alvo, duration: 0.35, ease: 'power2.out', overwrite: true, onUpdate: () => desenhar(estado.p) })
       }
 
-      /* 3) a roleta começa a girar quando a seção chega ao topo; ao voltar, ela reinicia */
-      const gatilho = ScrollTrigger.create({
-        trigger: sec,
-        start: 'top top',
-        onEnter: () => giro.restart(),
-        onLeaveBack: () => {
+      let chegou = false
+      let pedido = 0
+      const medir = () => {
+        pedido = 0
+        const r = sec.getBoundingClientRect()
+        const H = window.innerHeight
+        /* 3) a roleta começa a girar quando a seção chega ao topo; ao voltar para cima, reinicia */
+        if (!chegou && r.top <= 1) { chegou = true; giro.restart() }
+        if (chegou && r.top > 1) {
+          chegou = false
           giro.pause(0)
           giroFeito = false
+          gsap.killTweensOf(estado)
           estado.p = 0
           desenhar(0)
-        },
-      })
+          return
+        }
+        /* longe da seção não há nada a fazer (o quadro já foi escondido ao sair) */
+        if (r.top > H || r.bottom < -H) { desenhar(estado.p); return }
+        aplicar()
+        desenhar(estado.p)
+      }
+      const aoRolar = () => { if (!pedido) pedido = requestAnimationFrame(medir) }
+      window.addEventListener('scroll', aoRolar, { passive: true })
+      window.addEventListener('resize', aoRolar)
+      medir()
 
-      /* depois do fim da seção, redesenha a cada rolagem para a foto e as dúvidas acompanharem a saída */
-      const sair = ScrollTrigger.create({
-        trigger: sec,
-        start: 'bottom bottom',
-        end: 'bottom top',
-        onUpdate: () => desenhar(estado.p),
-        onLeave: () => desenhar(estado.p),
-        onEnterBack: () => desenhar(estado.p),
-        onLeaveBack: () => aplicar(),
-      })
-
-      return () => { gatilho.kill(); expansao.kill(); sair.kill(); giro.kill() }
+      return () => {
+        window.removeEventListener('scroll', aoRolar)
+        window.removeEventListener('resize', aoRolar)
+        if (pedido) cancelAnimationFrame(pedido)
+        giro.kill()
+      }
     }, sec)
 
     return () => ctx.revert()
-  }, [])
+  }, [celular])
+
+  const lista = (
+    <div className="bm-faq">
+            <h3 className="bm-faq-titulo">{t('Dúvidas frequentes')}</h3>
+            <ul className="fq-lista">
+              {FAQ.map((item, i) => (
+                <FaqItem
+                  key={item.p}
+                  pergunta={t(item.p)}
+                  resposta={t(item.r)}
+                  aberto={aberta === i}
+                  onAlternar={() => setAberta(aberta === i ? -1 : i)}
+                />
+              ))}
+            </ul>
+          </div>
+  )
+  const duvidas = (
+    <div className="bm-faq-wrap" ref={faqRef}>
+      {lista}
+    </div>
+  )
 
   return (
     <section ref={secRef} className="bm" id="bloco" aria-label="Toda marca tem algo a dizer">
@@ -178,25 +232,9 @@ export default function BlocoMarca() {
           <div className="bm-expand-veu" />
         </div>
 
-        {createPortal(
-        <div className="bm-faq-wrap" ref={faqRef}>
-          <div className="bm-faq">
-            <h3 className="bm-faq-titulo">{t('Dúvidas frequentes')}</h3>
-            <ul className="fq-lista">
-              {FAQ.map((item, i) => (
-                <FaqItem
-                  key={item.p}
-                  pergunta={t(item.p)}
-                  resposta={t(item.r)}
-                  aberto={aberta === i}
-                  onAlternar={() => setAberta(aberta === i ? -1 : i)}
-                />
-              ))}
-            </ul>
-          </div>
-        </div>
-        , document.body)}
+        {!celular && createPortal(duvidas, document.body)}
       </div>
+      {celular && <div className="bm-faq-inline">{lista}</div>}
     </section>
   )
 }

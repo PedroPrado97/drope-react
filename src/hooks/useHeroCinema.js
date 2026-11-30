@@ -10,7 +10,8 @@ gsap.registerPlugin(ScrollTrigger)
    · abertura: tela escura, a estrela da Drope surge girando no centro, a câmera "mergulha" nela
      (a estrela cresce até encher a tela de verde) e ela se desfaz revelando a capa; a foto se
      ajusta num recuo de câmera, o logo sobe para o lugar, a luz acende, depois título e botões;
-   · a abertura só começa quando o logo e a foto já estão decodificados (evita engasgo no meio);
+   · a abertura só começa com o logo e a foto decodificados, a página carregada e o aparelho
+     desenhando liso (evita a estrela congelar no meio no celular);
    · ambiente: a luz verde "respira" e um brilho passa pelo logo de tempos em tempos;
    · profundidade: logo, foto e luz em camadas com o mouse (computador) e com a rolagem.
    Com movimento reduzido, nada disso roda e a capa aparece pronta. */
@@ -21,6 +22,25 @@ const pronta = (img, limite = 1500) => {
   const decodificar = img.decode ? img.decode().catch(() => {}) : Promise.resolve()
   return Promise.race([decodificar, new Promise((r) => setTimeout(r, limite))])
 }
+
+/* espera o evento load da página (imagens, CSS, scripts), com limite */
+const carregou = (limite) => document.readyState === 'complete'
+  ? Promise.resolve()
+  : Promise.race([new Promise((r) => window.addEventListener('load', r, { once: true })), new Promise((r) => setTimeout(r, limite))])
+
+/* espera o aparelho desenhar alguns quadros seguidos sem engasgar (fim do trabalho pesado
+   do carregamento), com limite; assim a abertura não congela no meio */
+const estavel = (limite) => new Promise((resolve) => {
+  const ini = performance.now()
+  let ultimo = ini, bons = 0
+  const quadro = (t) => {
+    bons = t - ultimo < 34 ? bons + 1 : 0
+    ultimo = t
+    if (bons >= 4 || t - ini > limite) resolve()
+    else requestAnimationFrame(quadro)
+  }
+  requestAnimationFrame(quadro)
+})
 
 export default function useHeroCinema(ref) {
   useLayoutEffect(() => {
@@ -85,10 +105,9 @@ export default function useHeroCinema(ref) {
         .add(() => sec.classList.add('cine-pronto'), 3.3)
 
       /* começa só com as imagens prontas */
-      Promise.all([pronta(logo), pronta(foto)]).then(() => {
-        if (!vivo) return
-        requestAnimationFrame(() => tl.play())
-      })
+      Promise.all([pronta(logo), pronta(foto), carregou(2500)])
+        .then(() => estavel(1200))
+        .then(() => { if (vivo) tl.play() })
 
       /* ---------- luz respirando ---------- */
       gsap.to(luz, { opacity: 0.6, x: '+=40', duration: 4.5, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 4.2 })

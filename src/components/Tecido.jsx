@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 /* Tecido em movimento: a própria imagem do tecido é deformada por ondas lentas em WebGL,
    sem vídeo e sem bibliotecas. Pausa fora da tela e respeita movimento reduzido. */
@@ -33,10 +33,19 @@ void main(){
 
 export default function Tecido() {
   const ref = useRef(null)
+  /* o WebGL só é montado quando a seção está a uma tela de distância (não pesa na abertura) */
+  const [perto, setPerto] = useState(false)
+  useEffect(() => {
+    const canvas = ref.current
+    if (!canvas || perto) return
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setPerto(true); io.disconnect() } }, { rootMargin: '100% 0px' })
+    io.observe(canvas)
+    return () => io.disconnect()
+  }, [perto])
 
   useEffect(() => {
     const canvas = ref.current
-    if (!canvas) return
+    if (!canvas || !perto) return
     const gl = canvas.getContext('webgl', { antialias: false, alpha: false })
     if (!gl) return
     const reduzir = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -134,7 +143,7 @@ export default function Tecido() {
       visivel.disconnect()
       if (rafId !== null) cancelAnimationFrame(rafId)
     }
-  }, [])
+  }, [perto])
 
   return <canvas ref={ref} className="tec" aria-hidden="true" />
 }

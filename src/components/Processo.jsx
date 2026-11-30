@@ -32,9 +32,11 @@ export default function Processo() {
           el.style.transform = ''
           el.style.filter = ''
           const limite = head ? head.getBoundingClientRect().bottom : 0
-          const d = el.getBoundingClientRect().top - limite
-          /* visível enquanto está abaixo do título; some ao chegar nele, antes de passar por baixo */
-          el.style.opacity = clamp((d + 40) / 140).toFixed(3)
+          /* referência é o PÉ da etapa: ela fica inteira acesa enquanto ainda tem conteúdo visível
+             abaixo do título, e só some quando já está quase toda passando por baixo dele
+             (antes usava o topo, e a palavra escurecia ainda bem visível) */
+          const d = el.getBoundingClientRect().bottom - limite
+          el.style.opacity = clamp((d - 60) / 160).toFixed(3)
           return
         }
         /* zona de leitura: a etapa fica inteira em destaque; a transição ocorre no trecho final */
