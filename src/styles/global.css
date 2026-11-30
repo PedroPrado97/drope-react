@@ -1776,3 +1776,87 @@ main{background:radial-gradient(60% 90% at 18% 0%,rgba(18,49,44,.55),transparent
   .bm-faq-wrap{overflow:hidden !important;pointer-events:none !important;touch-action:pan-y}
   .bm-faq-wrap .fq-btn{pointer-events:auto;touch-action:pan-y}
 }
+
+/* ===== Rolagem suave (Lenis) ===== */
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto !important}
+.lenis.lenis-smooth [data-lenis-prevent]{overscroll-behavior:contain}
+.lenis.lenis-stopped{overflow:hidden}
+
+/* ===== Barra de rolagem com a cara do site: fina, trilho escuro e puxador verde ===== */
+/* Firefox usa as propriedades padrão; Chrome/Safari/Edge usam as ::-webkit-scrollbar abaixo */
+@supports (-moz-appearance:none){ html{scrollbar-width:thin;scrollbar-color:#6DC249 #050805} }
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:#050805}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#6DC249,#3b903f);border-radius:999px;border:3px solid #050805}
+::-webkit-scrollbar-thumb:hover{background:#8be06a}
+::-webkit-scrollbar-button,::-webkit-scrollbar-button:single-button,::-webkit-scrollbar-button:vertical:decrement,::-webkit-scrollbar-button:vertical:increment{display:none;width:0;height:0;background:transparent}
+::-webkit-scrollbar-corner{background:#050805}
+
+/* ===== 5 movimentos: redesenho escuro ===== */
+/* véu verde-escuro sobre o tecido: vira uma seda escura brilhando, no clima do resto do site */
+.proc .proc-veu{position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(70% 60% at 78% 55%,rgba(109,194,73,.16) 0%,rgba(109,194,73,0) 60%),linear-gradient(180deg,rgba(3,10,7,.9) 0%,rgba(5,14,10,.82) 50%,rgba(3,10,7,.92) 100%)}
+.proc .proc-head,.proc .proc-nav,.proc .proc-panels{position:relative;z-index:2}
+/* título */
+.proc .proc-title .proc-num5{color:#6DC249}
+.proc .proc-title .proc-txt,.proc .proc-title .proc-txt span{color:#f3f7f2}
+.proc .proc-head{border-color:rgba(243,247,242,.14) !important}
+/* número gigante em contorno atrás do conteúdo */
+.proc-gigante{position:absolute;left:clamp(20px,30vw,560px);bottom:4vh;z-index:1;pointer-events:none;line-height:.78;
+  font-size:min(52vh,34vw);font-weight:900;letter-spacing:-.06em;color:transparent;-webkit-text-stroke:1.5px rgba(109,194,73,.16)}
+.proc-gigante span{display:block;animation:procGigante 1.2s cubic-bezier(.2,.8,.2,1) both}
+@keyframes procGigante{from{opacity:0;transform:translate3d(0,10%,0)}to{opacity:1;transform:none}}
+/* textos da etapa */
+.proc .proc-big{font-size:12px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:#6DC249}
+.proc .proc-big i{font-style:normal;color:rgba(243,247,242,.35)}
+.proc .proc-verb{color:#f3f7f2}
+.proc .proc-prop{color:rgba(243,247,242,.78);max-width:34ch}
+.proc-busca-tit{font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:rgba(243,247,242,.42);margin:4px 0 12px}
+.proc .proc-busca{display:flex;flex-wrap:wrap;gap:10px}
+.proc .proc-busca li{color:#f3f7f2;padding:12px 18px 12px 34px;border:1px solid rgba(109,194,73,.28);border-radius:999px;background:rgba(255,255,255,.03);font-size:clamp(14px,1.05vw,17px)}
+.proc .proc-busca li::before{left:16px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:#6DC249}
+/* estrela cheia, em verde, com o número da etapa no centro */
+.proc .proc-mark path{fill:#6DC249;stroke:none}
+.proc .proc-ghost span{color:#04100a;-webkit-text-stroke:0}
+
+@media (min-width:901px){
+  /* etapas viram uma linha do tempo horizontal no rodapé da tela; o conteúdo ganha a largura */
+  .proc .proc-stage{grid-template-columns:1fr !important;grid-template-rows:auto minmax(0,1fr) auto !important;row-gap:clamp(16px,3vh,32px)}
+  .proc .proc-panels{grid-column:1;grid-row:2}
+  .proc .proc-panel{max-width:min(56vw,820px);justify-content:center;padding-top:0}
+  .proc .proc-verb{font-size:clamp(56px,7.4vw,136px)}
+  .proc .proc-prop{font-size:clamp(17px,1.45vw,23px);margin:16px 0 22px}
+  .proc .proc-geo,.proc .proc-ghost{right:2%;width:min(32vw,440px)}
+  .proc .proc-ghost span{font-size:min(7vw,104px)}
+  .proc .proc-nav{grid-column:1;grid-row:3;align-self:end;margin:0 !important;padding:0 0 4px;display:flex;flex-direction:row;justify-content:space-between;gap:0}
+  .proc .proc-track{left:0;right:0;top:0;bottom:auto;width:auto;height:2px;background:rgba(243,247,242,.12)}
+  .proc .proc-bar{left:0;top:0;height:100%;width:calc(var(--p) * 100%)}
+  .proc .proc-item{flex:1 1 0;padding:24px 12px 0 0;color:rgba(243,247,242,.4);gap:10px}
+  .proc .proc-item::before{left:0;top:0;margin-top:-5px;background:#0a120e;border-color:rgba(243,247,242,.3)}
+  .proc .proc-item.on{color:#f3f7f2}
+  .proc .proc-item.on::before{background:#6DC249;border-color:#6DC249;box-shadow:0 0 0 6px rgba(109,194,73,.18)}
+  .proc .proc-item:hover{color:#6DC249}
+  .proc .proc-label{font-size:clamp(13px,1.05vw,16px);letter-spacing:.08em}
+}
+@media (max-width:900px){
+  .proc .proc-head{background:rgba(4,12,8,.9) !important}
+  .proc-gigante{display:none}
+}
+@media (prefers-reduced-motion:reduce){ .proc-gigante span{animation:none} }
+@media (min-width:901px){
+  /* palavra da etapa numa linha só, e título que cabe em notebook */
+  .proc .proc-verb{white-space:nowrap;font-size:clamp(52px,6.2vw,118px)}
+  .proc .proc-title .proc-txt{font-size:clamp(22px,3vw,54px) !important}
+  .proc .proc-title{--n:clamp(80px,8.4vw,150px)}
+  /* perguntas como etiquetas, lado a lado */
+  .proc .proc-busca{flex-direction:row !important;align-items:flex-start}
+  .proc .proc-busca li{flex:0 0 auto;width:auto}
+  /* estrela um pouco menor */
+  .proc .proc-geo,.proc .proc-ghost{width:min(28vw,400px)}
+  .proc .proc-ghost span{font-size:min(6vw,92px)}
+}
+@media (min-width:901px){
+  /* a linha do tempo fica acima da barra flutuante (que fica no rodapé, ao centro) */
+  .proc .proc-stage{padding-bottom:104px !important;overflow:clip}
+}
