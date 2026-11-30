@@ -1,36 +1,37 @@
 import { useEffect } from 'react'
+import Lenis from 'lenis'
+import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
-/* Rolagem suave com a roda do mouse (desliza em vez de pular) */
+gsap.registerPlugin(ScrollTrigger)
+
+/* Rolagem suave com Lenis, sincronizada com o GSAP: as animações presas à rolagem
+   (ScrollTrigger) andam no mesmo compasso da rolagem, sem tremer.
+   No celular o toque continua nativo (o iOS/Android já rolam suave); com movimento
+   reduzido, nada muda. A instância fica em window.__lenis para quem precisar rolar
+   por código (links do menu, etapas do processo). */
 export default function useSmoothWheel() {
   useEffect(() => {
-    if (window.matchMedia && (window.matchMedia('(prefers-reduced-motion: reduce)').matches || window.matchMedia('(pointer: coarse)').matches)) return
-    let alvo = window.pageYOffset, atual = alvo, rodando = false, guiando = false
-    const maximo = () => Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
-    const passo = () => {
-      atual += (alvo - atual) * 0.085
-      if (Math.abs(alvo - atual) < 0.5) atual = alvo
-      guiando = true
-      window.scrollTo({ top: atual, behavior: 'instant' })
-      guiando = false
-      if (atual !== alvo) requestAnimationFrame(passo)
-      else rodando = false
-    }
-    const onWheel = (e) => {
-      if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || Math.abs(e.deltaY) < 1) return
-      e.preventDefault()
-      if (!rodando) { atual = window.pageYOffset; alvo = atual }
-      alvo = Math.min(maximo(), Math.max(0, alvo + e.deltaY))
-      if (!rodando) { rodando = true; requestAnimationFrame(passo) }
-    }
-    const onScroll = () => {
-      if (guiando || rodando) return
-      alvo = atual = window.pageYOffset
-    }
-    window.addEventListener('wheel', onWheel, { passive: false })
-    window.addEventListener('scroll', onScroll, { passive: true })
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    const lenis = new Lenis({
+      duration: 1.15,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      wheelMultiplier: 1,
+      touchMultiplier: 1.2,
+      syncTouch: false,
+    })
+    window.__lenis = lenis
+
+    lenis.on('scroll', ScrollTrigger.update)
+    const tick = (time) => lenis.raf(time * 1000)
+    gsap.ticker.add(tick)
+    gsap.ticker.lagSmoothing(0)
+
     return () => {
-      window.removeEventListener('wheel', onWheel)
-      window.removeEventListener('scroll', onScroll)
+      gsap.ticker.remove(tick)
+      lenis.destroy()
+      if (window.__lenis === lenis) delete window.__lenis
     }
   }, [])
 }

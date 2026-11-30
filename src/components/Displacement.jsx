@@ -22,7 +22,8 @@ export default function Displacement() {
       const el = document.querySelector(alvo)
       if (!el) return
       const y = el.getBoundingClientRect().top + window.pageYOffset
-      window.scrollTo({ top: y, behavior: 'instant' })
+      if (window.__lenis) window.__lenis.scrollTo(y, { immediate: true, force: true })
+      else window.scrollTo({ top: y, behavior: 'instant' })
       history.replaceState(null, '', alvo)
     }
 

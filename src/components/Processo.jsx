@@ -123,13 +123,21 @@ export default function Processo() {
     if (!sec) return
     const topo = sec.getBoundingClientRect().top + window.pageYOffset
     const tot = Math.max(sec.offsetHeight - window.innerHeight, 1)
-    window.scrollTo({ top: topo + (i / (ETAPAS.length - 1)) * tot, behavior: 'smooth' })
+    const alvo = topo + (i / (ETAPAS.length - 1)) * tot
+    if (window.__lenis) window.__lenis.scrollTo(alvo, { duration: 1.4 })
+    else window.scrollTo({ top: alvo, behavior: 'smooth' })
   }
 
   return (
     <section className="proc" id="processo" ref={ref} aria-label="Processo">
       <div className="proc-stage">
         <Tecido />
+        {/* véu verde-escuro sobre o tecido: a seção conversa com o resto do site (escuro) */}
+        <div className="proc-veu" aria-hidden="true" />
+        {/* número gigante em contorno atrás do conteúdo; a key refaz a animação a cada etapa */}
+        <div className="proc-gigante" aria-hidden="true">
+          <span key={ativo}>{ETAPAS[ativo] ? ETAPAS[ativo].n : ''}</span>
+        </div>
         <header className="proc-head">
           <h2 className="proc-title">
             <span className="proc-num5">5</span>
@@ -163,13 +171,14 @@ export default function Processo() {
               className={'proc-panel' + (ativo === i ? ' on' : '')}
               aria-hidden={ativo !== i}
             >
-              <span className="proc-big">{e.n}</span>
+              <span className="proc-big">{t('Movimento')} {e.n} <i>/ {String(ETAPAS.length).padStart(2, '0')}</i></span>
               <h3 className="proc-verb" aria-label={t(e.verbo)}>
                 {[...t(e.verbo)].map((c, k) => (
                   <span key={k} className="ch" style={{ '--k': k }} aria-hidden="true">{c}</span>
                 ))}
               </h3>
               <p className="proc-prop">{t(e.proposito)}</p>
+              <p className="proc-busca-tit">{t('O que buscamos')}</p>
               <ul className="proc-busca">
                 {e.buscamos.map((b) => <li key={b}>{t(b)}</li>)}
               </ul>
