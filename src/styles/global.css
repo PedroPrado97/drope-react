@@ -1719,28 +1719,23 @@ main{background:radial-gradient(60% 90% at 18% 0%,rgba(18,49,44,.55),transparent
 .hero-sheen::before{content:"";position:absolute;top:0;bottom:0;left:0;width:30%;
   background:linear-gradient(105deg,transparent 0%,rgba(190,255,160,0) 25%,rgba(214,255,190,.95) 50%,rgba(190,255,160,0) 75%,transparent 100%);
   transform:translate3d(-120%,0,0);will-change:transform}
-.hero-sheen.passa::before{animation:heroSheen 1.6s cubic-bezier(.6,0,.3,1) both}
 .hero-ed.cine-pronto .hero-sheen::before{animation:heroSheenLoop 8s cubic-bezier(.6,0,.3,1) 2s infinite}
-@keyframes heroSheen{from{transform:translate3d(-120%,0,0)}to{transform:translate3d(440%,0,0)}}
 @keyframes heroSheenLoop{0%{transform:translate3d(-120%,0,0)}22%,100%{transform:translate3d(440%,0,0)}}
 /* textura de filme: fixa (antes era animada e misturada com a tela inteira, o que pesava) */
 .hero-grain{position:absolute;inset:0;z-index:5;pointer-events:none;opacity:.05;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-/* feixe de luz que atravessa a cena na abertura (reflexo de lente horizontal) */
-.hero-flare{position:absolute;left:0;right:0;top:38%;height:34vh;margin-top:-17vh;z-index:4;pointer-events:none;opacity:0;will-change:transform,opacity;
-  background:radial-gradient(50% 6% at 50% 50%,rgba(240,255,230,.95) 0%,rgba(190,255,160,.55) 35%,rgba(109,194,73,0) 100%),
-             radial-gradient(18% 50% at 50% 50%,rgba(150,240,120,.35) 0%,rgba(109,194,73,0) 70%)}
-/* silhueta: camada escura recortada no formato da foto do Pedro */
-.hero-sombra{position:absolute;inset:0;z-index:1;pointer-events:none;background:#020604;will-change:opacity,transform;
-  -webkit-mask:url(/images/foto-pedro.webp) center/100% 100% no-repeat;mask:url(/images/foto-pedro.webp) center/100% 100% no-repeat;opacity:0}
-.hero-ed.cine .hero-sombra{opacity:1}
+/* abertura: estrela da Drope sobre tela escura (só aparece com a animação ligada) */
+.hero-intro{display:none;position:fixed;inset:0;z-index:99990;pointer-events:none;overflow:hidden}
+.hero-ed.cine .hero-intro{display:block}
+.hero-intro-fundo{position:absolute;inset:0;background:#030705}
+.hero-intro-estrela{position:absolute;left:50%;top:50%;width:120vmax;height:120vmax;fill:#6DC249;will-change:transform,opacity}
 .hero-photo img{will-change:transform,opacity}
 .hero-mark{will-change:transform,opacity}
 /* na versão animada, foto e botões entram pelo GSAP */
 .hero-ed.cine .hero-photo img{animation:none}
 .hero-ed.cine .hero-side{animation:none}
-@media (max-width:900px){ .hero-sheen{top:6%;width:min(92vw,88vh)} .hero-flare{top:30%} }
-@media (prefers-reduced-motion:reduce){ .hero-sheen,.hero-flare,.hero-sombra{display:none} }
+@media (max-width:900px){ .hero-sheen{top:6%;width:min(92vw,88vh)} }
+@media (prefers-reduced-motion:reduce){ .hero-sheen,.hero-intro{display:none !important} }
 
 /* ===== Processo cinematográfico (animações em Processo.jsx) ===== */
 .proc-txt{clip-path:inset(-30% -100vw 0 -100vw)}
