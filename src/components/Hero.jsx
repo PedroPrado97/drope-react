@@ -54,10 +54,13 @@ export default function Hero() {
       <img className="hero-mark" src="/images/logo-branco.webp" alt="" aria-hidden="true" />
       <div className="hero-mark hero-sheen" aria-hidden="true" />
       <div className="hero-grain" aria-hidden="true" />
+      <div className="hero-flare" aria-hidden="true" />
 
       <div className="hero-grid wrap">
         <figure className="hero-photo">
           <img src="/images/foto-pedro.webp" alt="Pedro, fundador do Drope Studio" />
+          {/* camada escura no formato do Pedro: some na abertura, como se ele fosse iluminado */}
+          <span className="hero-sombra" aria-hidden="true" />
           <span className="glint" aria-hidden="true" />
         </figure>
 

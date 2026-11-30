@@ -25,7 +25,9 @@ export default function IphoneShowcase() {
     let visivel = false
     let ouvindo = []
 
-    ;(async () => {
+    /* a cena 3D só é montada quando a seção está a uma tela de distância:
+       montar logo na abertura do site travava a animação da capa */
+    const iniciar = async () => {
       const THREE = await import('three')
       const { RoomEnvironment } = await import('three/examples/jsm/environments/RoomEnvironment.js')
       if (!vivo) return
@@ -254,9 +256,17 @@ export default function IphoneShowcase() {
         renderer.dispose()
         if (renderer.domElement.parentNode) renderer.domElement.parentNode.removeChild(renderer.domElement)
       })
-    })()
+    }
+
+    const porto = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return
+      porto.disconnect()
+      iniciar()
+    }, { rootMargin: '100% 0px' })
+    porto.observe(el)
 
     return () => {
+      porto.disconnect()
       vivo = false
       cancelAnimationFrame(raf)
       ouvindo.forEach((f) => f())
