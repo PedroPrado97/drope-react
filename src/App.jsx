@@ -13,6 +13,7 @@ import Displacement from './components/Displacement.jsx'
 import BlocoMarca from './components/BlocoMarca.jsx'
 import Cta from './components/Cta.jsx'
 import ChatFlutuante from './components/ChatFlutuante.jsx'
+import Rodape from './components/Rodape.jsx'
 
 function Pagina() {
   useReveal()
@@ -30,6 +31,7 @@ function Pagina() {
         <BlocoMarca />
         <Cta />
       </main>
+      <Rodape />
       <Dock />
       <ChatFlutuante />
       <Displacement />

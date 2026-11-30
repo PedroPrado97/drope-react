@@ -1,6 +1,16 @@
 /* Traduções do site: a chave é o texto em português, como aparece na página */
 export const TRADUCOES = {
   en: {
+    'Rodapé': 'Footer',
+    'Toda marca tem algo a dizer.': 'Every brand has something to say.',
+    'Vamos descobrir o que é?': 'Shall we find out what it is?',
+    'Estúdio de criação e estruturação de marcas.': 'Brand creation and structuring studio.',
+    'Navegue': 'Explore',
+    'Sobre': 'About',
+    'Orçamento': 'Quote',
+    'Redes': 'Social',
+    'Todos os direitos reservados.': 'All rights reserved.',
+    'Voltar ao topo': 'Back to top',
     "Na sua marca, investigamos o negócio, o contexto e as pessoas antes de desenhar qualquer coisa. Cada pergunta abre um caminho, como um labirinto que só se revela ao ser percorrido.": "In your brand, we investigate the business, the context and the people before drawing anything. Each question opens a path, like a labyrinth that only reveals itself when walked.",
     "Na sua marca, cada cor, forma e tipografia aponta para um mesmo norte. Nada entra apenas porque ficou bonito: tudo tem uma razão e um significado.": "In your brand, every color, shape and typeface points to the same north. Nothing enters just because it looks good: everything has a reason and a meaning.",
     "Na sua marca, assumimos escolhas autorais que podem parecer arriscadas. Porque o caminho mais alto também é o que mais se destaca.": "In your brand, we commit to authorial choices that may look risky. Because the highest path is also the one that stands out the most.",
@@ -78,6 +88,16 @@ export const TRADUCOES = {
     'observadora': 'observant',
   },
   es: {
+    'Rodapé': 'Pie de página',
+    'Toda marca tem algo a dizer.': 'Toda marca tiene algo que decir.',
+    'Vamos descobrir o que é?': '¿Vamos a descubrir qué es?',
+    'Estúdio de criação e estruturação de marcas.': 'Estudio de creación y estructuración de marcas.',
+    'Navegue': 'Navega',
+    'Sobre': 'Sobre',
+    'Orçamento': 'Presupuesto',
+    'Redes': 'Redes',
+    'Todos os direitos reservados.': 'Todos los derechos reservados.',
+    'Voltar ao topo': 'Volver arriba',
     "Na sua marca, investigamos o negócio, o contexto e as pessoas antes de desenhar qualquer coisa. Cada pergunta abre um caminho, como um labirinto que só se revela ao ser percorrido.": "En tu marca, investigamos el negocio, el contexto y las personas antes de dibujar cualquier cosa. Cada pregunta abre un camino, como un laberinto que solo se revela al recorrerlo.",
     "Na sua marca, cada cor, forma e tipografia aponta para um mesmo norte. Nada entra apenas porque ficou bonito: tudo tem uma razão e um significado.": "En tu marca, cada color, forma y tipografía apunta al mismo norte. Nada entra solo porque se ve bonito: todo tiene una razón y un significado.",
     "Na sua marca, assumimos escolhas autorais que podem parecer arriscadas. Porque o caminho mais alto também é o que mais se destaca.": "En tu marca, asumimos decisiones autorales que pueden parecer arriesgadas. Porque el camino más alto también es el que más se destaca.",
