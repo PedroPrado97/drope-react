@@ -44,7 +44,7 @@ export default function Cta() {
 
   return (
     <section className="ct" id="contato" aria-label="Pedir um orçamento">
-      <video className="ct-video" src="/media/cta/fundo.mp4" poster="/media/cta/fundo-poster.jpg" autoPlay muted loop playsInline preload="auto" aria-hidden="true" />
+      <video className="ct-video" src="/media/cta/fundo.mp4" poster="/media/cta/fundo-poster.jpg" autoPlay muted loop playsInline preload="metadata" aria-hidden="true" />
       <div className="ct-veu" aria-hidden="true" />
 
       <div className="ct-wrap">
