@@ -94,7 +94,7 @@ export default function Valores() {
       <div className="vc-stage">
         <header className="vc-head">
           <div className="vc-head-bg" aria-hidden="true">
-            <video src={VALORES[0].video} poster={VALORES[0].poster} autoPlay muted loop playsInline preload="metadata" />
+            <video src={VALORES[0].video} poster={VALORES[0].poster} muted loop playsInline preload="none" />
           </div>
           <h2 className="vc-kicker">{t('Nossos valores')}</h2>
         </header>
@@ -106,11 +106,10 @@ export default function Valores() {
                 className="vc-video"
                 src={v.video}
                 poster={v.poster}
-                autoPlay
                 muted
                 loop
                 playsInline
-                preload="metadata"
+                preload="none"
               />
             </div>
             <div className="vc-conteudo">

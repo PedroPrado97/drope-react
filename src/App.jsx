@@ -2,6 +2,7 @@ import { IdiomaProvider } from './context/Idioma.jsx'
 import useReveal from './hooks/useReveal.js'
 import useCursor from './hooks/useCursor.js'
 import useSmoothWheel from './hooks/useSmoothWheel.js'
+import useVideosNaTela from './hooks/useVideosNaTela.js'
 import Hero from './components/Hero.jsx'
 import Marcas from './components/Marcas.jsx'
 import Projetos from './components/Projetos.jsx'
@@ -19,6 +20,7 @@ function Pagina() {
   useReveal()
   useCursor()
   useSmoothWheel()
+  useVideosNaTela()
   return (
     <>
       <main>
