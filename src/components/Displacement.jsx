@@ -24,7 +24,8 @@ export default function Displacement() {
       const y = el.getBoundingClientRect().top + window.pageYOffset
       if (window.__lenis) window.__lenis.scrollTo(y, { immediate: true, force: true })
       else window.scrollTo({ top: y, behavior: 'instant' })
-      history.replaceState(null, '', alvo)
+      /* o endereço não muda (sem /#contato etc.); se a página abriu com #, limpa */
+      if (location.hash) history.replaceState(null, '', location.pathname + location.search)
     }
 
     const bloquear = (e) => { if (ocupado) e.preventDefault() }
