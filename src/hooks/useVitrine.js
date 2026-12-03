@@ -72,6 +72,19 @@ export default function useVitrine(ref) {
 
     medir()
     atualizar()
+
+    /* Voltando de um case (link "/#projetos"): o navegador não acha a seção sozinho,
+       porque ela só existe depois que o React monta. Leva até a vitrine e limpa o #. */
+    if (location.hash === '#projetos') {
+      if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
+      requestAnimationFrame(() => {
+        const y = vt.getBoundingClientRect().top + window.pageYOffset
+        if (window.__lenis) window.__lenis.scrollTo(y, { immediate: true, force: true })
+        else window.scrollTo({ top: y, behavior: 'instant' })
+        history.replaceState(null, '', location.pathname + location.search)
+        atualizar()
+      })
+    }
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onResize)
     return () => {
