@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 import { avisar } from './avisos.js'
+import { useAoVivo } from './AoVivo.jsx'
 
 /* Pedidos de orçamento que chegaram pelo formulário do site. */
 export const SITUACOES = [
@@ -33,6 +34,14 @@ export default function Pedidos({ onMudou, podeEditar }) {
     else { setErro(''); setLista(data) }
   }, [])
   useEffect(() => { carregar() }, [carregar])
+
+  /* chegou ou mudou algum pedido (outra pessoa da equipe, ou alguém preenchendo agora): atualiza a lista sozinha */
+  const aoVivo = useAoVivo()
+  useEffect(() => {
+    if (!aoVivo?.mudouPedido) return
+    const t = setTimeout(carregar, 600)
+    return () => clearTimeout(t)
+  }, [aoVivo?.mudouPedido, carregar])
 
   const salvar = async (id, campos) => {
     setLista((l) => l.map((p) => (p.id === id ? { ...p, ...campos } : p)))

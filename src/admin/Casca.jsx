@@ -7,6 +7,7 @@ import Usuarios from './Usuarios.jsx'
 import MinhaConta from './MinhaConta.jsx'
 import Avisos from './Avisos.jsx'
 import Simbolo from './Simbolo.jsx'
+import { AoVivoProvider } from './AoVivo.jsx'
 
 /* Moldura do painel: menu lateral (embaixo no celular) com só as partes que a função da pessoa permite.
    A parte aberta fica no endereço (/admin#pedidos). Sem uso por 30 minutos, sai sozinho. */
@@ -66,6 +67,7 @@ export default function Casca({ acesso, onAtualizar }) {
   const primeiroNome = (acesso.nome || acesso.email).split(' ')[0]
 
   return (
+    <AoVivoProvider permissoes={acesso.permissoes} onPedido={contarNovos}>
     <div className="ad ad-casca">
       <aside className="ad-lateral">
         <a href="/admin" className="ad-lateral-marca" aria-label="Painel Drope Studio">
@@ -100,5 +102,6 @@ export default function Casca({ acesso, onAtualizar }) {
       </div>
       <Avisos />
     </div>
+    </AoVivoProvider>
   )
 }

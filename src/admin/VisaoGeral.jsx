@@ -1,72 +1,93 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 import useContagem from './useContagem.js'
+import { useAoVivo } from './AoVivo.jsx'
 
-/* Visão geral: números do site (visitas, de onde vêm, cases mais vistos, cliques) e pedidos. */
+/* Visão geral: o site ao vivo (quem está agora e o que está acontecendo) e os números do período. */
 const PERIODOS = [
   { dias: 7, txt: '7 dias' },
   { dias: 30, txt: '30 dias' },
   { dias: 90, txt: '90 dias' },
 ]
-const NOMES_CLIQUE = {
-  whatsapp: 'Botão do WhatsApp',
-  orcamento: 'Botão “Solicitar orçamento”',
-  formulario: 'Enviou o formulário de orçamento',
-  instagram: 'Link do Instagram',
-  behance: 'Link do Behance',
-  email: 'E-mail do estúdio',
+const ORIGENS = {
+  instagram: { nome: 'Instagram', sigla: 'IG' }, whatsapp: { nome: 'WhatsApp', sigla: 'WA' }, facebook: { nome: 'Facebook', sigla: 'f' },
+  twitter: { nome: 'X (Twitter)', sigla: 'X' }, tiktok: { nome: 'TikTok', sigla: 'TT' }, linkedin: { nome: 'LinkedIn', sigla: 'in' },
+  google: { nome: 'Google', sigla: 'G' }, behance: { nome: 'Behance', sigla: 'Bē' }, pinterest: { nome: 'Pinterest', sigla: 'P' },
+  youtube: { nome: 'YouTube', sigla: '▶' }, bing: { nome: 'Bing', sigla: 'B' }, snapchat: { nome: 'Snapchat', sigla: 'S' },
+  direto: { nome: 'Direto', sigla: '↗', dica: 'digitou o endereço, link salvo ou app que não se identifica' },
 }
-const NOMES_ORIGEM = { direto: 'Direto (digitou o endereço ou link salvo)' }
+const NOMES_CLIQUE = {
+  whatsapp: 'Botão do WhatsApp', orcamento: 'Botão “Solicitar orçamento”', formulario: 'Enviou o formulário',
+  instagram: 'Link do Instagram', behance: 'Link do Behance', email: 'E-mail do estúdio',
+}
 const NOMES_DISP = { celular: 'Celular', computador: 'Computador', tablet: 'Tablet', outro: 'Outro' }
-const capital = (s) => s.charAt(0).toUpperCase() + s.slice(1)
+const capital = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s)
 const fmt = (n) => Number(n || 0).toLocaleString('pt-BR')
-
 const saudacao = () => { const h = new Date().getHours(); return h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite' }
 const hoje = () => new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })
+const APELIDOS = { ig: 'instagram', insta: 'instagram', fb: 'facebook', face: 'facebook', wa: 'whatsapp', zap: 'whatsapp', whats: 'whatsapp',
+  x: 'twitter', tw: 'twitter', tt: 'tiktok', li: 'linkedin', yt: 'youtube' }
+const origemInfo = (o) => {
+  let k = (o || '').toLowerCase().replace(/-.*/, '') || 'direto'
+  k = APELIDOS[k] || k
+  const base = ORIGENS[k] || { nome: capital(o), sigla: (o || '?').charAt(0).toUpperCase() }
+  return { ...base, nome: o && o.includes('-') && ORIGENS[k] ? `${base.nome} (${o.split('-').slice(1).join(' ')})` : base.nome, chave: ORIGENS[k] ? k : 'outro' }
+}
+function haQuanto(iso) {
+  const s = Math.max(0, (Date.now() - new Date(iso)) / 1000)
+  if (s < 45) return 'agora'
+  if (s < 3600) return `há ${Math.round(s / 60)} min`
+  if (s < 86400) return `há ${Math.round(s / 3600)} h`
+  return new Date(iso).toLocaleDateString('pt-BR')
+}
 
 export default function VisaoGeral({ onVerPedidos, nome, acesso }) {
   const vePedidos = acesso?.permissoes?.includes('ver_pedidos')
+  const aoVivo = useAoVivo()
   const [dias, setDias] = useState(30)
   const [r, setR] = useState(null)
   const [erro, setErro] = useState('')
   const [nomesCases, setNomesCases] = useState({})
+  const [, setRelogio] = useState(0)
 
   useEffect(() => {
     supabase.from('projetos').select('slug,nome').then(({ data }) => {
       setNomesCases(Object.fromEntries((data || []).map((p) => [p.slug, p.nome])))
     })
+    const t = setInterval(() => setRelogio((n) => n + 1), 15000)   /* atualiza o "há X min" */
+    return () => clearInterval(t)
   }, [])
 
-  useEffect(() => {
-    let vivo = true
-    setR(null)
-    supabase.rpc('resumo_site', { dias, fuso: 'America/Bahia' }).then(({ data, error }) => {
-      if (!vivo) return
+  const carregar = (comEsqueleto) => {
+    if (comEsqueleto) setR(null)
+    return supabase.rpc('resumo_site', { dias, fuso: 'America/Bahia' }).then(({ data, error }) => {
       if (error) setErro('Não foi possível carregar os números. Verifique a internet e recarregue a página.')
       else { setErro(''); setR(data) }
     })
-    return () => { vivo = false }
-  }, [dias])
+  }
+  useEffect(() => { carregar(true) }, [dias])
+  /* chegou visita ou pedido: atualiza os números sozinho (sem piscar a tela) */
+  const primeira = useRef(true)
+  useEffect(() => {
+    if (primeira.current) { primeira.current = false; return }
+    const t = setTimeout(() => carregar(false), 2500)
+    return () => clearTimeout(t)
+  }, [aoVivo?.mudouEvento, aoVivo?.mudouPedido])
 
   const nomeCase = (slug) => nomesCases[slug] || slug
+  const nomePagina = (pg) => (!pg || pg === '/' ? 'a página inicial' : pg.startsWith('/case/') ? `o case ${nomeCase(pg.slice(6))}` : pg)
   const nomeClique = (alvo) => (alvo.startsWith('case:') ? `Abriu o case ${nomeCase(alvo.slice(5))}` : NOMES_CLIQUE[alvo] || alvo)
 
   return (
-    <main className="ad-wrap ad-pagina">
-      <div className="ad-titulo">
+    <main className="ad-wrap ad-pagina ad-visao">
+      <div className="ad-visao-topo">
         <div>
           <p className="ad-data">{capital(hoje())}</p>
           <h1>{saudacao()}, {nome}.</h1>
-          <p className="ad-mudo">
-            Como o site está indo. Os números contam pessoas de forma anônima (sem nome nem dados pessoais)
-            e não incluem as visitas da equipe.
-          </p>
         </div>
-        <div className="ad-filtros" role="group" aria-label="Período">
+        <div className="ad-segmento" role="group" aria-label="Período dos números">
           {PERIODOS.map((p) => (
-            <button key={p.dias} className={'ad-filtro' + (dias === p.dias ? ' on' : '')} onClick={() => setDias(p.dias)}>
-              Últimos {p.txt}
-            </button>
+            <button key={p.dias} className={dias === p.dias ? 'on' : ''} aria-pressed={dias === p.dias} onClick={() => setDias(p.dias)}>{p.txt}</button>
           ))}
         </div>
       </div>
@@ -81,54 +102,210 @@ export default function VisaoGeral({ onVerPedidos, nome, acesso }) {
         </button>
       )}
 
-      <section className="ad-cartoes" aria-label="Números principais">
-        <Numero titulo="Pessoas que visitaram" valor={r?.visitantes} dica="Cada pessoa conta uma vez, mesmo voltando várias vezes." />
-        <Numero titulo="Visitas" valor={r?.visitas} dica="Cada vez que alguém abre o site." />
-        <Numero titulo="Pedidos de orçamento" valor={r?.pedidos} dica={r?.incompletos ? `+ ${r.incompletos} que preencheram e não enviaram.` : 'Formulários enviados no período.'} />
-        <Numero titulo="Cliques no WhatsApp" valor={r?.cliques_whatsapp} dica="Botões de WhatsApp do site." />
+      <AoVivoBloco aoVivo={aoVivo} nomePagina={nomePagina} nomeCase={nomeCase} onVerPedidos={onVerPedidos} />
+
+      <section className="ad-kpis" aria-label={`Números dos últimos ${dias} dias`}>
+        <Numero titulo="Pessoas" valor={r?.visitantes} antes={r?.anterior?.visitantes} dias={dias} dica="Cada pessoa conta uma vez." />
+        <Numero titulo="Visitas" valor={r?.visitas} antes={r?.anterior?.visitas} dias={dias} dica="Cada vez que alguém abre o site." />
+        <Numero titulo="Pedidos enviados" valor={r?.pedidos} antes={r?.anterior?.pedidos} dias={dias}
+          dica={r?.incompletos ? `+ ${r.incompletos} preencheram e não enviaram` : 'Formulários enviados.'} />
+        <Numero titulo="Cliques no WhatsApp" valor={r?.cliques_whatsapp} antes={r?.anterior?.cliques_whatsapp} dias={dias} dica="Botões de WhatsApp do site." />
       </section>
 
-      <section className="ad-bloco">
-        <h2>Pessoas por dia</h2>
-        {r ? <GraficoDias dados={r.por_dia} /> : <div className="ad-esqueleto" style={{ height: 220 }} />}
-      </section>
+      <div className="ad-visao-grade">
+        <section className="ad-bloco ad-visao-grafico">
+          <div className="ad-bloco-cab"><h2>Pessoas por dia</h2><span className="ad-mudo">últimos {dias} dias</span></div>
+          {r ? <GraficoDias dados={r.por_dia} /> : <div className="ad-esqueleto" style={{ height: 220 }} />}
+        </section>
 
-      <div className="ad-grade ad-grade-listas">
+        <section className="ad-bloco">
+          <div className="ad-bloco-cab"><h2>De onde vêm</h2></div>
+          {!r && <div className="ad-esqueleto" style={{ height: 160 }} />}
+          {r && r.origens.length === 0 && <p className="ad-mudo">Ainda sem visitas no período.</p>}
+          {r && r.origens.length > 0 && (
+            <ol className="ad-origens">
+              {r.origens.map((o, k) => {
+                const info = origemInfo(o.nome)
+                const total = r.origens.reduce((s, x) => s + x.n, 0)
+                return (
+                  <li key={o.nome} title={info.dica}>
+                    <SinalOrigem chave={info.chave} sigla={info.sigla} />
+                    <span className="ad-origem-nome">{info.nome}</span>
+                    <span className="ad-origem-num"><b>{fmt(o.n)}</b> <small>{Math.round((o.n / total) * 100)}%</small></span>
+                    <span className="ad-rank-trilho"><span className="ad-rank-barra" style={{ width: `${(o.n / r.origens[0].n) * 100}%`, '--i': k }} /></span>
+                  </li>
+                )
+              })}
+            </ol>
+          )}
+        </section>
+
+        <section className="ad-bloco">
+          <div className="ad-bloco-cab"><h2>Caminho até o pedido</h2></div>
+          {r ? <Funil f={r.funil} /> : <div className="ad-esqueleto" style={{ height: 160 }} />}
+        </section>
+
         <Ranking titulo="Cases mais vistos" vazio="Nenhum case aberto no período."
           itens={r?.cases?.map((c) => ({ nome: nomeCase(c.nome), n: c.n }))} unidade="visitas" />
-        <Ranking titulo="De onde as pessoas vêm" vazio="Ainda sem visitas no período."
-          itens={r?.origens?.map((c) => ({ nome: NOMES_ORIGEM[c.nome] || capital(c.nome), n: c.n }))} unidade="visitas" />
+
         <Ranking titulo="O que mais clicam" vazio="Nenhum clique registrado no período."
           itens={r?.cliques?.map((c) => ({ nome: nomeClique(c.nome), n: c.n }))} unidade="cliques" />
-        <Ranking titulo="Celular ou computador" vazio="Ainda sem visitas no período."
-          itens={r?.dispositivos?.map((c) => ({ nome: NOMES_DISP[c.nome] || c.nome, n: c.n }))} unidade="pessoas" />
+
+        <section className="ad-bloco">
+          <div className="ad-bloco-cab"><h2>Celular ou computador</h2></div>
+          {r ? <Dispositivos itens={r.dispositivos} /> : <div className="ad-esqueleto" style={{ height: 90 }} />}
+        </section>
       </div>
 
       <p className="ad-mudo ad-nota">
-        Dica: para saber quantas pessoas vieram de um post, use no link o final <code>?utm_source=nome</code>.
-        Ex.: <code>dropestudio.vercel.app/?utm_source=instagram-bio</code> aparece como “Instagram-bio” em “De onde as pessoas vêm”.
+        Para saber de qual post ou lugar as pessoas vieram, use no link o final <code>?utm_source=nome</code>.
+        Ex.: <code>dropestudio.vercel.app/?utm_source=instagram-bio</code> aparece como “Instagram (bio)”.
       </p>
     </main>
   )
 }
 
-function Numero({ titulo, valor, dica }) {
+/* ---------- Ao vivo ---------- */
+function AoVivoBloco({ aoVivo, nomePagina, nomeCase, onVerPedidos }) {
+  const online = aoVivo?.online || []
+  const atividades = aoVivo?.atividades || []
+  const n = useContagem(online.length, 400)
+  return (
+    <section className="ad-aovivo" aria-label="O site ao vivo">
+      <div className="ad-aovivo-agora">
+        <p className="ad-aovivo-rotulo">
+          <span className={'ad-pulso' + (aoVivo?.conectado ? '' : ' off')} aria-hidden="true" />
+          {aoVivo?.conectado ? 'Ao vivo' : 'Conectando…'}
+        </p>
+        <p className="ad-aovivo-num"><strong>{n}</strong> {online.length === 1 ? 'pessoa no site agora' : 'pessoas no site agora'}</p>
+        {online.length === 0 ? (
+          <p className="ad-mudo">Ninguém no site neste momento. Quando alguém entrar, aparece aqui na hora.</p>
+        ) : (
+          <ul className="ad-online">
+            {online.slice(0, 6).map((p) => {
+              const info = origemInfo(p.origem)
+              return (
+                <li key={p.id}>
+                  <SinalOrigem chave={info.chave} sigla={info.sigla} />
+                  <span className="ad-online-txt">
+                    <span><b>{p.dispositivo === 'celular' ? 'Celular' : p.dispositivo === 'tablet' ? 'Tablet' : 'Computador'}</b> · veio {info.chave === 'direto' ? 'direto' : `do ${info.nome}`}</span>
+                    <small>vendo {nomePagina(p.pagina)}{p.desde ? ` · ${haQuanto(new Date(p.desde).toISOString()).replace('agora', 'chegou agora')}` : ''}</small>
+                  </span>
+                </li>
+              )
+            })}
+            {online.length > 6 && <li className="ad-mudo">e mais {online.length - 6}…</li>}
+          </ul>
+        )}
+        <div className="ad-aovivo-pe">
+          {!aoVivo?.avisoComputador ? (
+            <button className="ad-link" onClick={aoVivo?.ativarAvisoComputador}>Receber aviso neste aparelho quando chegar pedido</button>
+          ) : <span className="ad-mudo">Avisos ligados neste aparelho.</span>}
+        </div>
+      </div>
+
+      <div className="ad-aovivo-feed">
+        <p className="ad-aovivo-rotulo">Atividade recente</p>
+        {atividades.length === 0 ? (
+          <p className="ad-mudo">Nada nas últimas 24 horas. Visitas, cliques e pedidos aparecem aqui assim que acontecem.</p>
+        ) : (
+          <ol className="ad-feed">
+            {atividades.slice(0, 14).map((a) => <ItemFeed key={a.id} a={a} nomePagina={nomePagina} nomeCase={nomeCase} onVerPedidos={onVerPedidos} />)}
+          </ol>
+        )}
+      </div>
+    </section>
+  )
+}
+
+function ItemFeed({ a, nomePagina, nomeCase, onVerPedidos }) {
+  let texto, destaque = false, clicavel = false
+  const quem = a.origem && origemInfo(a.origem).chave !== 'direto' ? `Alguém vindo do ${origemInfo(a.origem).nome}` : 'Alguém'
+  const aparelho = a.dispositivo === 'celular' ? ' pelo celular' : a.dispositivo === 'computador' ? ' pelo computador' : ''
+  if (a.tipo === 'enviou') { texto = <><b>{a.nome || 'Alguém'}</b>{a.empresa ? ` (${a.empresa})` : ''} enviou um pedido de orçamento</>; destaque = true; clicavel = true }
+  else if (a.tipo === 'comecou') { texto = <><b>{a.nome || 'Alguém'}</b> começou a preencher o orçamento</>; clicavel = true }
+  else if (a.tipo === 'visita') texto = <>{quem} abriu {nomePagina(a.pagina)}{aparelho}</>
+  else if (a.alvo === 'whatsapp') texto = <>{quem} clicou no <b>WhatsApp</b></>
+  else if (a.alvo?.startsWith('case:')) texto = <>{quem} clicou para ver o case {nomeCase(a.alvo.slice(5))}</>
+  else if (a.alvo === 'orcamento') texto = <>{quem} foi para o orçamento</>
+  else if (a.alvo === 'formulario') return null
+  else texto = <>{quem} clicou em {a.alvo}</>
+  const Tag = clicavel ? 'button' : 'div'
+  return (
+    <li className={'ad-feed-item' + (destaque ? ' destaque' : '') + (a.tipo === 'comecou' ? ' meio' : '')}>
+      <span className="ad-feed-ponto" aria-hidden="true" />
+      <Tag className="ad-feed-txt" {...(clicavel ? { onClick: onVerPedidos } : {})}>{texto}</Tag>
+      <time className="ad-mudo" dateTime={a.quando}>{haQuanto(a.quando)}</time>
+    </li>
+  )
+}
+
+/* ---------- peças ---------- */
+function SinalOrigem({ chave, sigla }) {
+  return <span className={'ad-sinal ad-sinal-' + chave} aria-hidden="true">{sigla}</span>
+}
+
+function Numero({ titulo, valor, antes, dias, dica }) {
   const v = useContagem(valor)
+  let comparacao = null
+  if (valor !== undefined && antes !== undefined) {
+    const dif = valor - antes
+    comparacao = dif === 0 ? <span className="ad-var igual">igual aos {dias} dias anteriores</span>
+      : <span className={'ad-var ' + (dif > 0 ? 'sobe' : 'desce')}>{dif > 0 ? '▲' : '▼'} {fmt(Math.abs(dif))} a {dif > 0 ? 'mais' : 'menos'} que nos {dias} dias anteriores</span>
+  }
   return (
     <div className="ad-numero">
       <span className="ad-numero-titulo">{titulo}</span>
       <strong>{valor === undefined ? '…' : fmt(v)}</strong>
+      {comparacao}
       <span className="ad-mudo">{dica}</span>
     </div>
   )
 }
 
-/* Lista com barrinhas (maior em cima) */
+function Funil({ f }) {
+  const passos = [
+    { txt: 'Abriram o site', n: f.visitas },
+    { txt: 'Viram algum projeto', n: f.viram_projetos },
+    { txt: 'Começaram o orçamento', n: f.comecaram },
+    { txt: 'Enviaram o pedido', n: f.enviaram },
+  ]
+  const max = Math.max(1, passos[0].n)
+  if (!f.visitas) return <p className="ad-mudo">Ainda sem visitas no período.</p>
+  return (
+    <ol className="ad-funil">
+      {passos.map((p, i) => (
+        <li key={p.txt}>
+          <div className="ad-rank-linha"><span>{p.txt}</span><b>{fmt(p.n)}{i > 0 && passos[0].n ? <small> · {Math.round((p.n / passos[0].n) * 100)}%</small> : null}</b></div>
+          <div className="ad-rank-trilho"><div className="ad-rank-barra" style={{ width: `${(p.n / max) * 100}%`, '--i': i }} /></div>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+function Dispositivos({ itens }) {
+  const total = itens.reduce((s, i) => s + i.n, 0)
+  if (!total) return <p className="ad-mudo">Ainda sem visitas no período.</p>
+  return (
+    <div className="ad-disp">
+      <div className="ad-disp-barra" role="img" aria-label={itens.map((i) => `${NOMES_DISP[i.nome] || i.nome}: ${i.n}`).join(', ')}>
+        {itens.map((i, k) => <span key={i.nome} className={'ad-disp-' + k} style={{ flexGrow: i.n }} />)}
+      </div>
+      <ul>
+        {itens.map((i, k) => (
+          <li key={i.nome}><span className={'ad-disp-chip ad-disp-' + k} aria-hidden="true" />{NOMES_DISP[i.nome] || i.nome} <b>{Math.round((i.n / total) * 100)}%</b> <span className="ad-mudo">({fmt(i.n)})</span></li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
 function Ranking({ titulo, itens, unidade, vazio }) {
   const max = Math.max(1, ...(itens || []).map((i) => i.n))
   return (
     <section className="ad-bloco ad-ranking">
-      <h2>{titulo}</h2>
+      <div className="ad-bloco-cab"><h2>{titulo}</h2></div>
       {!itens && <div className="ad-esqueleto" style={{ height: 120 }} />}
       {itens && itens.length === 0 && <p className="ad-mudo">{vazio}</p>}
       {itens && itens.length > 0 && (
@@ -154,7 +331,7 @@ function GraficoDias({ dados }) {
     return (
       <div className="ad-vazio">
         <p><b>Ainda sem visitas neste período.</b></p>
-        <p className="ad-mudo">A contagem começou agora. Conforme as pessoas entrarem no site, as barras aparecem aqui.</p>
+        <p className="ad-mudo">Conforme as pessoas entrarem no site, as barras aparecem aqui.</p>
       </div>
     )
   }
@@ -163,7 +340,7 @@ function GraficoDias({ dados }) {
   const passo = Math.max(1, Math.ceil(max / 4))
   const teto = passo * 4
   const larg = (W - esq) / lista.length
-  const barra = Math.max(2, larg - 2)
+  const barra = Math.max(2, Math.min(28, larg - 3))
   const y = (v) => topo + (H - topo - base) * (1 - v / teto)
   const rotulo = (iso) => { const [, m, d] = iso.split('-'); return `${d}/${m}` }
   const cadaQuantos = Math.ceil(lista.length / 8)
@@ -197,18 +374,17 @@ function GraficoDias({ dados }) {
       {d && (
         <div className="ad-g-dica" style={{
           left: `${((esq + foco * larg + larg / 2) / W) * 100}%`,
-          /* perto das bordas a dica encosta para dentro, em vez de ser cortada */
           transform: foco > lista.length * 0.8 ? 'translateX(-100%)' : foco < lista.length * 0.2 ? 'none' : 'translateX(-50%)',
         }}>
           <b>{rotulo(d.dia)}</b> · {fmt(d.visitantes)} {d.visitantes === 1 ? 'pessoa' : 'pessoas'}
         </div>
       )}
       <div className="ad-so-leitor">
-      <table>
-        <caption>Pessoas por dia</caption>
-        <thead><tr><th>Dia</th><th>Pessoas</th></tr></thead>
-        <tbody>{lista.map((p) => <tr key={p.dia}><td>{rotulo(p.dia)}</td><td>{p.visitantes}</td></tr>)}</tbody>
-      </table>
+        <table>
+          <caption>Pessoas por dia</caption>
+          <thead><tr><th>Dia</th><th>Pessoas</th></tr></thead>
+          <tbody>{lista.map((p) => <tr key={p.dia}><td>{rotulo(p.dia)}</td><td>{p.visitantes}</td></tr>)}</tbody>
+        </table>
       </div>
     </div>
   )

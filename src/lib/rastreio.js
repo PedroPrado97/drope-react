@@ -34,18 +34,33 @@ function codigo(armazem, chave) {
 /* De onde a pessoa veio: ?utm_source=..., senão o site anterior (instagram, google...) */
 function origem() {
   try {
-    const utm = new URLSearchParams(location.search).get('utm_source')
-    if (utm) return utm.toLowerCase().slice(0, 60)
+    const q = new URLSearchParams(location.search)
+    const utm = q.get('utm_source')
+    if (utm) { const v = utm.toLowerCase().slice(0, 60); sessionStorage.setItem('drope-origem', v); return v }
     const salvo = sessionStorage.getItem('drope-origem')
     if (salvo !== null) return salvo
-    let o = ''
+    /* aplicativos que abrem o site no navegador deles deixam uma "marca" reconhecível */
+    const ua = navigator.userAgent || ''
+    let o = /Instagram/i.test(ua) || q.has('igshid') || q.has('igsh') ? 'instagram'
+      : /FBAN|FBAV|FB_IAB|FBIOS|Messenger/i.test(ua) ? 'facebook'
+      : /musical_ly|BytedanceWebview|TikTok/i.test(ua) ? 'tiktok'
+      : /\bTwitter\b|TwitterAndroid/i.test(ua) ? 'twitter'
+      : /LinkedInApp/i.test(ua) ? 'linkedin'
+      : /WhatsApp/i.test(ua) ? 'whatsapp'
+      : /Snapchat/i.test(ua) ? 'snapchat'
+      : /Pinterest/i.test(ua) ? 'pinterest'
+      : q.has('fbclid') ? 'facebook'
+      : q.has('gclid') ? 'google'
+      : ''
+    if (o) { sessionStorage.setItem('drope-origem', o); return o }
     if (document.referrer) {
       const host = new URL(document.referrer).hostname.replace(/^www\.|^m\.|^l\.|^lm\./, '')
       if (host !== location.hostname) {
         const conhecidos = { 'instagram.com': 'instagram', 'facebook.com': 'facebook', 'google.com': 'google', 'google.com.br': 'google',
           'wa.me': 'whatsapp', 'whatsapp.com': 'whatsapp', 'web.whatsapp.com': 'whatsapp', 'behance.net': 'behance', 'linkedin.com': 'linkedin',
           't.co': 'twitter', 'x.com': 'twitter', 'bing.com': 'bing', 'pinterest.com': 'pinterest', 'tiktok.com': 'tiktok', 'youtube.com': 'youtube' }
-        o = conhecidos[host] || host
+        o = conhecidos[host] || (/(^|\.)google\./.test(host) ? 'google' : /(^|\.)facebook\.com$|fb\.me$/.test(host) ? 'facebook'
+          : /(^|\.)instagram\.com$/.test(host) ? 'instagram' : /(^|\.)whatsapp\.(com|net)$/.test(host) ? 'whatsapp' : host)
       }
     }
     sessionStorage.setItem('drope-origem', o)
@@ -89,11 +104,31 @@ function nomeDoClique(a) {
   return ''
 }
 
+/* "Estou no site agora": um sinal ao vivo, sem guardar nada, que o painel usa para
+   mostrar quantas pessoas estão no site neste momento, de onde vieram e o que estão vendo. */
+export const CANAL_AO_VIVO = 'site-ao-vivo'
+function entrarAoVivo() {
+  try {
+    const canal = supabase.channel(CANAL_AO_VIVO, { config: { presence: { key: codigo(sessionStorage, 'drope-sessao') || undefined } } })
+    const inicio = Date.now()
+    const estado = () => ({
+      pagina: location.pathname.slice(0, 120),
+      origem: origem(),
+      dispositivo: dispositivo(),
+      desde: inicio,
+      aba: document.visibilityState === 'visible',
+    })
+    canal.subscribe((status) => { if (status === 'SUBSCRIBED') canal.track(estado()) })
+    document.addEventListener('visibilitychange', () => canal.track(estado()))
+  } catch { /* sem tempo real: tudo continua funcionando */ }
+}
+
 let iniciado = false
 export function iniciarRastreio() {
   if (iniciado) return
   iniciado = true
   enviar('visita')
+  if (!ignorar()) entrarAoVivo()
   document.addEventListener('click', (e) => {
     const a = e.target.closest && e.target.closest('a[href]')
     if (!a) return
