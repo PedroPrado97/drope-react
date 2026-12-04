@@ -203,11 +203,13 @@ function GraficoDias({ dados }) {
           <b>{rotulo(d.dia)}</b> · {fmt(d.visitantes)} {d.visitantes === 1 ? 'pessoa' : 'pessoas'}
         </div>
       )}
-      <table className="ad-so-leitor">
+      <div className="ad-so-leitor">
+      <table>
         <caption>Pessoas por dia</caption>
         <thead><tr><th>Dia</th><th>Pessoas</th></tr></thead>
         <tbody>{lista.map((p) => <tr key={p.dia}><td>{rotulo(p.dia)}</td><td>{p.visitantes}</td></tr>)}</tbody>
       </table>
+      </div>
     </div>
   )
 }

@@ -25,7 +25,7 @@
 .ad-mudo{color:var(--mudo);font-size:14px}
 .ad-wrap{max-width:1120px;margin:0 auto;padding:0 28px}
 .ad-centro{display:flex;align-items:center;justify-content:center;padding:24px}
-.ad-so-leitor{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ad-so-leitor{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;margin:-1px;padding:0;border:0}
 .ad-espaco{flex:1}
 .ad-linha{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .ad-nota{font-size:13px}
