@@ -1,0 +1,15 @@
+{
+  "name": "Drope Studio",
+  "short_name": "Drope Studio",
+  "description": "Estúdio de criação e estruturação de marcas.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#07120E",
+  "theme_color": "#07120E",
+  "icons": [
+    { "src": "/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icone-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
