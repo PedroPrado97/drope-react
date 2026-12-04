@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import { useIdioma } from '../context/Idioma.jsx'
 import useVitrine from '../hooks/useVitrine.js'
 import { PROJETOS } from '../data/projetos.js'
+import useProjetosDoBanco, { linkDoCase } from '../hooks/useProjetosDoBanco.js'
 
 /* Um case da vitrine: imagem em tela cheia, nome, tipo e botão para a página do case */
 function Slide({ projeto, i }) {
@@ -27,7 +28,20 @@ function Slide({ projeto, i }) {
 export default function Projetos() {
   const { t } = useIdioma()
   const ref = useRef(null)
-  useVitrine(ref)
+  const doBanco = useProjetosDoBanco()
+  /* Projetos marcados como "aparecer na vitrine" no painel; sem banco, a lista fixa */
+  const lista = doBanco
+    ? doBanco.filter((p) => p.na_vitrine && p.capa_url).map((p) => ({
+        src: p.capa_url,
+        alt: p.nome,
+        tipo: [p.segmento, p.servico].filter(Boolean).join(' · '),
+        nome: p.nome.toUpperCase(),
+        href: linkDoCase(p),
+        ariaCase: `Ver case: ${p.nome}`,
+      }))
+    : PROJETOS
+  const PROJ = lista.length ? lista : PROJETOS
+  useVitrine(ref, PROJ.length)
 
   return (
     <section ref={ref} className="vt" id="projetos" aria-label={t('Projetos')}>
@@ -37,15 +51,15 @@ export default function Projetos() {
           <p className="vt-head">{t('Marcas que já ajudamos a tornar únicas.')}</p>
         </div>
 
-        {PROJETOS.map((p, i) => (
+        {PROJ.map((p, i) => (
           <Slide key={p.href} projeto={p} i={i} />
         ))}
 
         <div className="vt-count" aria-live="polite">
-          <span className="vt-cur">01</span> / {String(PROJETOS.length).padStart(2, '0')}
+          <span className="vt-cur">01</span> / {String(PROJ.length).padStart(2, '0')}
         </div>
         <div className="vt-rail" aria-hidden="true">
-          {PROJETOS.map((_, i) => (
+          {PROJ.map((_, i) => (
             <span key={i} className="vt-dot" data-i={i} />
           ))}
         </div>

@@ -1,0 +1,121 @@
+/* Painel do Pedro (/admin): escuro, com o verde da marca, letras grandes e botões claros. */
+.ad{--v:#6DC249;--v2:#3B903F;--fundo:#0b0f0d;--cartao:#141a17;--borda:#26302b;--mudo:#93a29a;
+  min-height:100vh;background:var(--fundo);color:#eef3ef;font-size:16px;line-height:1.5}
+.ad *{box-sizing:border-box}
+.ad-centro{display:flex;align-items:center;justify-content:center;padding:24px}
+.ad-wrap{max-width:1100px;margin:0 auto;padding:0 24px}
+.ad-mudo{color:var(--mudo);font-size:14px}
+.ad h1{font-size:clamp(28px,4vw,40px);font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.ad h2{font-size:20px;font-weight:700;margin-bottom:6px}
+.ad code{background:#1d2621;padding:2px 6px;border-radius:6px;font-size:13px}
+
+.ad-cartao{background:var(--cartao);border:1px solid var(--borda);border-radius:20px;padding:32px;width:100%;max-width:420px;display:flex;flex-direction:column;gap:16px}
+.ad-login .ad-logo{width:170px;margin-bottom:8px}
+
+.ad-campo{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px}
+.ad-campo>span:first-child{color:#dfe7e1}
+.ad-campo .ad-mudo{font-weight:400;margin-top:-4px}
+.ad input:not([type=checkbox]):not([type=file]),.ad textarea{width:100%;background:#0e1311;border:1px solid var(--borda);border-radius:12px;padding:12px 14px;color:#fff;font:inherit;font-weight:400;font-size:16px}
+.ad textarea{resize:vertical;line-height:1.55}
+.ad input:focus,.ad textarea:focus{outline:2px solid var(--v);outline-offset:1px;border-color:transparent}
+
+.ad-bt{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:10px 18px;border-radius:999px;border:1.5px solid var(--v2);background:transparent;color:#fff;font:inherit;font-weight:600;font-size:15px;cursor:pointer;text-decoration:none;transition:background .2s,border-color .2s,color .2s;white-space:nowrap}
+.ad-bt:hover{border-color:var(--v);background:rgba(109,194,73,.08)}
+.ad-bt:disabled,.ad-desligado{opacity:.5;cursor:not-allowed}
+.ad-bt-cheio{background:var(--v);border-color:var(--v);color:#05140b}
+.ad-bt-cheio:hover{background:#82d65f;border-color:#82d65f}
+.ad-bt-leve{border-color:var(--borda)}
+.ad-bt-perigo{border-color:#6b2a2a;color:#ff9b9b}
+.ad-bt-perigo:hover{background:rgba(255,80,80,.08);border-color:#ff6b6b}
+.ad-bt:focus-visible,.ad-link:focus-visible{outline:2px solid var(--v);outline-offset:3px}
+.ad-link{background:none;border:none;color:var(--v);font:inherit;font-weight:600;cursor:pointer;padding:0;text-align:left;text-decoration:none}
+.ad-link:hover{text-decoration:underline}
+.ad-linha{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+.ad-erro{background:rgba(255,90,90,.1);border:1px solid #6b2a2a;color:#ffb3b3;padding:12px 14px;border-radius:12px;font-size:15px}
+.ad-ok{background:rgba(109,194,73,.1);border:1px solid #2f5a22;color:#bff0a9;padding:12px 14px;border-radius:12px;font-size:15px}
+
+/* topo */
+.ad-topo{position:sticky;top:0;z-index:20;background:rgba(11,15,13,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--borda)}
+.ad-topo-in{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:72px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
+.ad-marca{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none;font-weight:600}
+.ad-marca img{height:26px;width:auto}
+.ad-marca span{padding:4px 10px;border-radius:999px;background:#1d2621;font-size:13px;color:var(--v)}
+.ad-topo-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ad-topo-nav .ad-bt{min-height:38px;padding:6px 14px;font-size:14px}
+
+/* lista */
+.ad-titulo{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin:40px 0 20px}
+.ad-titulo p{max-width:60ch;margin-top:8px}
+.ad-ferramentas{display:flex;align-items:center;gap:16px;margin:20px 0 16px}
+.ad-busca{max-width:360px}
+.ad-lista{list-style:none;padding:0 0 80px;margin:0;display:flex;flex-direction:column;gap:10px}
+.ad-item{display:flex;align-items:center;gap:16px;background:var(--cartao);border:1px solid var(--borda);border-radius:16px;padding:12px}
+.ad-rascunho{opacity:.65}
+.ad-thumb{width:120px;height:76px;border-radius:10px;overflow:hidden;background:#0e1311;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--mudo)}
+.ad-thumb img{width:100%;height:100%;object-fit:cover}
+.ad-thumb .ad-thumb-logo{object-fit:contain;padding:10px;background:#fff}
+.ad-item-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ad-item-txt strong{font-size:17px}
+.ad-selos{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.ad-selo{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:#1d2621;color:var(--mudo)}
+.ad-selo-on{background:rgba(109,194,73,.16);color:var(--v)}
+.ad-item-acoes{display:flex;align-items:center;gap:10px}
+.ad-ordem{display:flex;flex-direction:column;gap:4px}
+.ad-ordem button{width:34px;height:26px;border-radius:8px;border:1px solid var(--borda);background:#0e1311;color:#fff;cursor:pointer;font-size:14px}
+.ad-ordem button:disabled{opacity:.25;cursor:default}
+.ad-ordem button:not(:disabled):hover{border-color:var(--v)}
+
+/* editor */
+.ad-editor{padding-top:28px;padding-bottom:120px}
+.ad-editor h1{margin:14px 0 24px}
+.ad-bloco{background:var(--cartao);border:1px solid var(--borda);border-radius:20px;padding:24px;margin-bottom:18px;display:flex;flex-direction:column;gap:16px}
+.ad-grade{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.ad-uma{height:200px;border-radius:14px;border:1px dashed var(--borda);background:#0e1311;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.ad-uma img{width:100%;height:100%;object-fit:cover}
+.ad-uma-logo{background:#e9ecea}
+.ad-uma-logo img{object-fit:contain;padding:18px}
+.ad-uma-logo .ad-mudo{color:#6b746f}
+.ad-galeria{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-top:4px}
+.ad-galeria figure{margin:0;border-radius:12px;overflow:hidden;background:#0e1311;border:1px solid var(--borda)}
+.ad-galeria img{width:100%;height:120px;object-fit:cover;display:block}
+.ad-galeria figcaption{display:flex;align-items:center;gap:4px;padding:6px;font-size:13px;font-weight:600}
+.ad-galeria figcaption button{background:#1d2621;border:none;color:#fff;border-radius:8px;height:30px;min-width:30px;cursor:pointer;font:inherit}
+.ad-galeria figcaption button:disabled{opacity:.3;cursor:default}
+.ad-galeria figcaption .ad-tirar{margin-left:auto;padding:0 10px;color:#ffb3b3}
+.ad-soltar{min-height:160px;border:1.5px dashed var(--v2);border-radius:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--v);font-weight:600;text-align:center;padding:12px}
+.ad-soltar:hover{background:rgba(109,194,73,.06)}
+.ad-soltar input{display:none}
+
+.ad-chave{display:flex;gap:14px;align-items:flex-start;cursor:pointer;font-weight:400}
+.ad-chave input{position:absolute;opacity:0;width:1px;height:1px}
+.ad-chave-bola{flex-shrink:0;width:48px;height:28px;border-radius:999px;background:#2a332e;position:relative;transition:background .2s;margin-top:2px}
+.ad-chave-bola::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
+.ad-chave input:checked+.ad-chave-bola{background:var(--v)}
+.ad-chave input:checked+.ad-chave-bola::after{transform:translateX(20px)}
+.ad-chave input:focus-visible+.ad-chave-bola{outline:2px solid var(--v);outline-offset:3px}
+
+.ad-rodape-form{position:sticky;bottom:0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:16px 0;background:linear-gradient(180deg,rgba(11,15,13,0),var(--fundo) 30%)}
+.ad-espaco{flex:1}
+
+/* janela de senha */
+.ad-fundo{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:20px}
+
+@media (max-width:700px){
+  .ad-grade{grid-template-columns:1fr}
+  .ad-email{display:none}
+  .ad-item{flex-wrap:wrap}
+  .ad-thumb{width:92px;height:62px}
+  .ad-item-acoes{width:100%;justify-content:space-between}
+  .ad-ordem{flex-direction:row}
+  .ad-bloco{padding:18px}
+}
+
+/* o fundo verde do site principal (main) não entra no painel */
+main.ad-wrap{background:none;overflow:visible}
+@media (max-width:700px){
+  .ad-rodape-form{flex-wrap:nowrap;gap:8px;padding:12px 0}
+  .ad-rodape-form .ad-bt{min-height:40px;padding:8px 14px;font-size:14px}
+  .ad-rodape-form .ad-bt-cheio{flex:1}
+  .ad-espaco{display:none}
+}

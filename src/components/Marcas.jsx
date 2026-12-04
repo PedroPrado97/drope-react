@@ -1,5 +1,6 @@
 import { useIdioma } from '../context/Idioma.jsx'
 import { MARCAS } from '../data/marcas.js'
+import useProjetosDoBanco from '../hooks/useProjetosDoBanco.js'
 
 /* Um item da faixa: ícone em azulejo e o nome da marca abaixo */
 function MarcaItem({ nome, src }) {
@@ -15,8 +16,12 @@ function MarcaItem({ nome, src }) {
 
 export default function Marcas() {
   const { t } = useIdioma()
+  const doBanco = useProjetosDoBanco()
+  /* Marcas marcadas como "aparecer na faixa" no painel; sem banco, a lista fixa */
+  const daFaixa = doBanco ? doBanco.filter((p) => p.na_faixa && p.logo_url).map((p) => ({ nome: p.nome, src: p.logo_url })) : MARCAS
+  const marcas = daFaixa.length ? daFaixa : MARCAS
   /* a lista é repetida para o loop contínuo da faixa */
-  const faixa = [...MARCAS, ...MARCAS]
+  const faixa = [...marcas, ...marcas]
 
   return (
     <section className="marcas" aria-label="Marcas que ajudamos a tornar únicas">

@@ -6,7 +6,7 @@ const MOBILE = '(max-width: 900px)'
    Desktop: a seção fica presa na tela e os projetos deslizam da direita para a esquerda,
    com movimento suave (interpolado a cada quadro).
    Mobile: cada projeto vira um quadro horizontal, um abaixo do outro, sem deslizar. */
-export default function useVitrine(ref) {
+export default function useVitrine(ref, total) {
   useEffect(() => {
     const vt = ref.current
     if (!vt) return
@@ -91,5 +91,5 @@ export default function useVitrine(ref) {
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onResize)
     }
-  }, [ref])
+  }, [ref, total])
 }
