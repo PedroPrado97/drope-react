@@ -84,14 +84,14 @@ export default function Usuarios() {
 
   return (
     <main className="ad-wrap ad-pagina ad-usuarios">
-      <div className="ad-titulo">
+      <div className="ad-titulo ad-usu-titulo">
         <div>
           <h1>Usuários</h1>
           <p className="ad-mudo">Quem entra no painel e o que cada pessoa pode fazer. Cada pessoa tem uma <b>função</b>, e a função define o acesso.</p>
         </div>
         <button className="ad-bt ad-bt-cheio" onClick={() => setCriando(true)}>
           <svg className="ad-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-          Adicionar pessoa
+          <span className="ad-usu-add-txt">Adicionar<span className="ad-usu-add-longo"> pessoa</span></span>
         </button>
       </div>
 
@@ -315,6 +315,7 @@ function ModulosPessoa({ m, funcao, souEu, onFechar, onSalvar }) {
 
 function Funcoes({ funcoes, membros, onMudou }) {
   const [nova, setNova] = useState('')
+  const [aberta, setAberta] = useState(null)
   const usam = (id) => membros.filter((m) => m.funcao_id === id).length
 
   const alternar = async (f, p) => {
@@ -351,7 +352,11 @@ function Funcoes({ funcoes, membros, onMudou }) {
       </div>
       <div className="ad-grade-funcoes">
         {funcoes.map((f, k) => (
-          <article key={f.id} className={'ad-funcao' + (f.protegida ? ' trancada' : '')} style={{ '--i': k }}>
+          <article key={f.id} className={'ad-funcao' + (f.protegida ? ' trancada' : '') + (aberta === f.id ? ' aberta' : '')} style={{ '--i': k }}>
+            <button type="button" className="ad-funcao-abrir" aria-expanded={aberta === f.id} onClick={() => setAberta(aberta === f.id ? null : f.id)}>
+              <span><b>{f.nome}</b><small>{usam(f.id)} {usam(f.id) === 1 ? 'pessoa' : 'pessoas'} · {f.protegida ? 'todos' : f.permissoes.length} {f.protegida || f.permissoes.length !== 1 ? 'módulos' : 'módulo'}</small></span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+            </button>
             <header>
               <div>
                 <h3>{f.nome}</h3>

@@ -8,6 +8,9 @@ import Simbolo from './Simbolo.jsx'
 import AvisoAtualizacao from './AvisoAtualizacao.jsx'
 import { marcarComoAdmin } from '../lib/rastreio.js'
 import './admin.css'
+import { aplicarTema } from './tema.js'
+
+aplicarTema()
 
 /* Área da equipe (/admin), passo a passo:
    1) ninguém logado → entrar com e-mail e senha

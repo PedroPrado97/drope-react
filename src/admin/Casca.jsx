@@ -8,6 +8,7 @@ import MinhaConta from './MinhaConta.jsx'
 import Avisos from './Avisos.jsx'
 import Simbolo from './Simbolo.jsx'
 import Avatar from './Avatar.jsx'
+import { useTema } from './tema.js'
 import { AoVivoProvider, useAoVivo } from './AoVivo.jsx'
 
 /* Moldura do painel: menu lateral (embaixo no celular) com só as partes que a função da pessoa permite.
@@ -90,6 +91,7 @@ export default function Casca({ acesso, onAtualizar }) {
 /* Menu: lateral no computador; no celular vira um dock de vidro flutuante.
    Uma "lente" desliza até o item escolhido (mede o botão e anima posição e tamanho). */
 function Lateral({ partes, parte, ir, novos, nome, foto, funcao, recolhido, onAlternar }) {
+  const [, mudarTema, temaAtual] = useTema()
   const aoVivo = useAoVivo()
   const online = (aoVivo?.online || []).filter((p) => !p.equipe).length
   const menu = useRef(null)
@@ -145,6 +147,16 @@ function Lateral({ partes, parte, ir, novos, nome, foto, funcao, recolhido, onAl
         <button className="ad-eu" onClick={() => ir('conta')} title="Minha conta">
           <Avatar nome={nome} foto={foto} />
           <span className="ad-some"><b>{nome}</b><small>{funcao}</small></span>
+        </button>
+        <button className={'ad-tema-bt' + (temaAtual === 'claro' ? ' claro' : '')} onClick={(e) => mudarTema(temaAtual === 'claro' ? 'escuro' : 'claro', e)}
+          aria-label={temaAtual === 'claro' ? 'Mudar para modo escuro' : 'Mudar para modo claro'} title={temaAtual === 'claro' ? 'Modo escuro' : 'Modo claro'}>
+          <span className="ad-tema-trilho" aria-hidden="true">
+            <span className="ad-tema-bola">
+              <svg className="ad-tema-lua" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" /></svg>
+              <svg className="ad-tema-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
+            </span>
+          </span>
+          <span className="ad-some">{temaAtual === 'claro' ? 'Modo claro' : 'Modo escuro'}</span>
         </button>
         <div className="ad-lateral-acoes">
           <a className="ad-lateral-link" href="/" target="_blank" rel="noopener">

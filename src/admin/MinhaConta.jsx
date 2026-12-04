@@ -5,6 +5,7 @@ import { ConfigurarDuasEtapas } from './DuasEtapas.jsx'
 import Avatar from './Avatar.jsx'
 import RecortarFoto from './RecortarFoto.jsx'
 import { avisar } from './avisos.js'
+import { useTema } from './tema.js'
 
 const NOMES = {
   ver_visao: 'Ver os números do site', ver_pedidos: 'Ver os pedidos de orçamento', editar_pedidos: 'Atender e organizar pedidos',
@@ -13,6 +14,7 @@ const NOMES = {
 const PUBLICO = 'https://whaujrcypysqsiapczlz.supabase.co/storage/v1/object/public/avatares/'
 
 export default function MinhaConta({ acesso, onMudou }) {
+  const [modoTema, mudarTema] = useTema()
   const [nome, setNome] = useState(acesso.nome || '')
   const [salvandoNome, setSalvandoNome] = useState(false)
   const [arquivo, setArquivo] = useState(null)
@@ -138,6 +140,20 @@ export default function MinhaConta({ acesso, onMudou }) {
               )}
             </div>
           </div>
+        </section>
+
+        <section className="ad-bloco ad-aparencia">
+          <div className="ad-bloco-cab"><h2>Aparência</h2></div>
+          <div className="ad-temas" role="radiogroup" aria-label="Tema do painel">
+            {[{ id: 'escuro', txt: 'Escuro' }, { id: 'claro', txt: 'Claro' }, { id: 'auto', txt: 'Automático' }].map((t) => (
+              <button key={t.id} role="radio" aria-checked={modoTema === t.id} className={'ad-tema-op ad-tema-op-' + t.id + (modoTema === t.id ? ' on' : '')}
+                onClick={(e) => mudarTema(t.id, e)}>
+                <span className="ad-tema-mini" aria-hidden="true"><i /><b /><b /></span>
+                <span>{t.txt}</span>
+              </button>
+            ))}
+          </div>
+          <p className="ad-mudo">Automático segue o modo do seu celular ou computador. A escolha fica salva neste aparelho.</p>
         </section>
 
         <section className="ad-bloco ad-conta-acesso">
