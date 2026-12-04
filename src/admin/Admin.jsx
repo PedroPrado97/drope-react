@@ -5,6 +5,7 @@ import Casca from './Casca.jsx'
 import { CodigoDuasEtapas } from './DuasEtapas.jsx'
 import FormSenha from './FormSenha.jsx'
 import Simbolo from './Simbolo.jsx'
+import AvisoAtualizacao from './AvisoAtualizacao.jsx'
 import { marcarComoAdmin } from '../lib/rastreio.js'
 import './admin.css'
 
@@ -15,6 +16,15 @@ import './admin.css'
    4) senha provisória → obriga a criar uma senha própria
    5) tudo certo → painel, mostrando só o que a função da pessoa permite */
 export default function Admin() {
+  return (
+    <>
+      <PainelPorEtapa />
+      <AvisoAtualizacao />
+    </>
+  )
+}
+
+function PainelPorEtapa() {
   const [sessao, setSessao] = useState(undefined)
   const [etapa, setEtapa] = useState('carregando')
   const [acesso, setAcesso] = useState(null)

@@ -381,3 +381,22 @@
   .ad-rodape-form .ad-espaco{display:none}
   .ad-alerta{flex-wrap:wrap}
 }
+
+/* =================== AVISO DE VERSÃO NOVA =================== */
+.ad-atualizar{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:90;display:flex;align-items:center;gap:14px;
+  width:min(720px,calc(100% - 32px));padding:12px 12px 12px 18px;border-radius:16px;font-size:15px;line-height:1.4;
+  background:var(--pinho,#12312C);color:#EEF5EF;border:1px solid #3B903F;box-shadow:0 24px 60px -20px rgba(0,0,0,.8);
+  animation:adDescer .5s cubic-bezier(.2,.8,.2,1) both}
+.ad-atualizar span{flex:1}
+.ad-atualizar-simbolo{width:28px;flex-shrink:0;color:#6DC249}
+.ad-atualizar .ad-bt{flex-shrink:0}
+@keyframes adDescer{from{opacity:0;transform:translate(-50%,-16px)}to{opacity:1;transform:translate(-50%,0)}}
+@media (max-width:700px){
+  .ad-atualizar{flex-wrap:wrap;top:10px}
+  .ad-atualizar span{flex-basis:calc(100% - 44px)}
+  .ad-atualizar .ad-bt{width:100%}
+}
+@media (prefers-reduced-motion:reduce){.ad-atualizar{animation:none}}
+/* o aviso fica fora da área do painel: traz as cores junto */
+.ad-atualizar{--v:#6DC249;--v2:#3B903F;--sup2:#12261E;--sup3:#183126;--borda:#20392E;--borda2:#2C4A3C;--txt:#EEF5EF;--ease:cubic-bezier(.2,.8,.2,1)}
+.ad-atualizar *{box-sizing:border-box}
