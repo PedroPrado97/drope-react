@@ -126,3 +126,8 @@ main.ad-wrap{background:none;overflow:visible}
 .ad-texto-bloco{display:flex;flex-direction:column;gap:8px;padding:12px}
 .ad-texto-bloco input{font-weight:700 !important}
 button.ad-soltar{background:none;font:inherit;font-weight:600}
+.ad-selo-bt{border:1px solid var(--borda);cursor:pointer;font:inherit;font-size:12px;font-weight:600;display:inline-flex;gap:5px;align-items:center;min-height:30px;padding:4px 12px;transition:background .2s,border-color .2s,color .2s}
+.ad-selo-bt:hover:not(:disabled){border-color:var(--v)}
+.ad-selo-bt.ad-selo-on{border-color:rgba(109,194,73,.45)}
+.ad-selo-bt:disabled{opacity:.45;cursor:not-allowed}
+.ad-selo-bt:focus-visible{outline:2px solid var(--v);outline-offset:2px}

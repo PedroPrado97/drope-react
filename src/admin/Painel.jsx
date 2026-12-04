@@ -41,6 +41,18 @@ export default function Painel({ email }) {
     if (res.some((r) => r.error)) { setErro('Não foi possível salvar a nova ordem. Recarregue a página.'); carregar() }
   }
 
+  /* Liga/desliga direto da lista (No site, Vitrine, Faixa de logos) */
+  const trocar = async (p, campo) => {
+    const valor = !p[campo]
+    setProjetos((lista) => lista.map((x) => (x.id === p.id ? { ...x, [campo]: valor } : x)))
+    const { error } = await supabase.from('projetos').update({ [campo]: valor }).eq('id', p.id)
+    if (error) { setErro('Não foi possível salvar a mudança. Recarregue a página.'); carregar() }
+    else {
+      const nomes = { publicado: 'no site', na_vitrine: 'na vitrine', na_faixa: 'na faixa de logos' }
+      setAviso(`"${p.nome}" ${valor ? 'agora aparece' : 'não aparece mais'} ${nomes[campo]}.`)
+    }
+  }
+
   const fecharEditor = (msg) => {
     setEditando(null)
     if (msg) setAviso(msg)
@@ -75,7 +87,8 @@ export default function Painel({ email }) {
             <h1>Projetos</h1>
             <p className="ad-mudo">
               Tudo que aparece no site sai daqui. Clique em <b>Editar</b> para mudar um projeto
-              ou em <b>Novo projeto</b> para cadastrar um.
+              ou em <b>Novo projeto</b> para cadastrar um. Os botões verdes de cada projeto ligam e desligam
+              onde ele aparece: <b>No site</b>, na <b>Vitrine</b> (carrossel grande) e na <b>Faixa de logos</b> (a faixa que passa sozinha).
             </p>
           </div>
           <button className="ad-bt ad-bt-cheio" onClick={() => setEditando({})}>+ Novo projeto</button>
@@ -105,9 +118,9 @@ export default function Painel({ email }) {
                   <strong>{p.nome}</strong>
                   <span className="ad-mudo">{[p.segmento, p.servico].filter(Boolean).join(' · ') || '—'}</span>
                   <div className="ad-selos">
-                    {p.publicado ? <span className="ad-selo ad-selo-on">No site</span> : <span className="ad-selo">Rascunho</span>}
-                    {p.na_vitrine && <span className="ad-selo">Vitrine</span>}
-                    {p.na_faixa && <span className="ad-selo">Faixa de logos</span>}
+                    <Botao p={p} campo="publicado" txt="No site" onTrocar={trocar} />
+                    <Botao p={p} campo="na_vitrine" txt="Vitrine" falta={!p.capa_url && 'Precisa de capa: abra em Editar e envie a capa'} onTrocar={trocar} />
+                    <Botao p={p} campo="na_faixa" txt="Faixa de logos" falta={!p.logo_url && 'Precisa de logo: abra em Editar e envie o logo'} onTrocar={trocar} />
                   </div>
                 </div>
                 <div className="ad-item-acoes">
@@ -127,6 +140,19 @@ export default function Painel({ email }) {
 
       {senhaAberta && <TrocarSenha onFechar={() => setSenhaAberta(false)} />}
     </div>
+  )
+}
+
+function Botao({ p, campo, txt, falta, onTrocar }) {
+  const ligado = p[campo]
+  const bloqueado = !ligado && falta
+  return (
+    <button type="button" className={'ad-selo ad-selo-bt' + (ligado ? ' ad-selo-on' : '')}
+      aria-pressed={ligado} disabled={!!bloqueado}
+      title={bloqueado ? falta : ligado ? 'Clique para tirar' : 'Clique para mostrar'}
+      onClick={() => onTrocar(p, campo)}>
+      <span aria-hidden="true">{ligado ? '✓' : '○'}</span> {txt}
+    </button>
   )
 }
 

@@ -135,7 +135,25 @@ export default function Editor({ projeto, proximaOrdem, onFechar }) {
 
       <form onSubmit={salvar}>
         <section className="ad-bloco">
-          <h2>1. Informações</h2>
+          <h2>1. Onde aparece no site</h2>
+          <Chave marcado={f.publicado} onChange={muda('publicado')} titulo="Publicado"
+            dica="Ligado: aparece no site. Desligado: fica guardado como rascunho, só você vê aqui no painel." />
+          <Chave marcado={f.na_vitrine} onChange={muda('na_vitrine')} titulo="Vitrine de Projetos"
+            dica="O carrossel grande “Projetos”, com a capa e o botão “Ver case”. Precisa de capa." />
+          <Chave marcado={f.na_faixa} onChange={muda('na_faixa')} titulo="Faixa de logos"
+            dica="A faixa “Marcas que ajudamos a tornar únicas”, que passa sozinha. Precisa de logo." />
+          {f.link_case && (
+            <p className="ad-mudo">
+              Este projeto usa a página de case antiga (<code>{f.link_case}</code>).{' '}
+              <button type="button" className="ad-link" onClick={() => setF((x) => ({ ...x, link_case: null }))}>
+                Usar a página nova, montada com as informações e fotos acima
+              </button>
+            </p>
+          )}
+        </section>
+
+        <section className="ad-bloco">
+          <h2>2. Informações</h2>
           <label className="ad-campo">
             <span>Nome do projeto / marca *</span>
             <input value={f.nome} onChange={muda('nome')} placeholder="Ex.: Brisa Beachwear" required />
@@ -177,7 +195,7 @@ export default function Editor({ projeto, proximaOrdem, onFechar }) {
         </section>
 
         <section className="ad-bloco">
-          <h2>2. Imagens</h2>
+          <h2>3. Imagens</h2>
           <p className="ad-mudo">Pode enviar JPG, PNG, WebP, GIF ou SVG. Fotos grandes são reduzidas automaticamente para o site ficar rápido.</p>
           <div className="ad-grade">
             <UmaImagem titulo="Logo" dica="Aparece na faixa de logos que passa sozinha. Ideal: fundo transparente (PNG ou SVG)."
@@ -190,7 +208,7 @@ export default function Editor({ projeto, proximaOrdem, onFechar }) {
         </section>
 
         <section className="ad-bloco">
-          <h2>3. Conteúdo da página do case</h2>
+          <h2>4. Conteúdo da página do case</h2>
           <p className="ad-mudo">
             É tudo que aparece na página do projeto, de cima para baixo. <b>A primeira foto vai para o topo da página</b>,
             antes do texto “Sobre o projeto”. Use as setas para mudar a ordem e “+ Bloco de texto” para pôr um texto entre
@@ -225,23 +243,6 @@ export default function Editor({ projeto, proximaOrdem, onFechar }) {
           </div>
         </section>
 
-        <section className="ad-bloco">
-          <h2>4. Onde aparece no site</h2>
-          <Chave marcado={f.publicado} onChange={muda('publicado')} titulo="Publicado"
-            dica="Ligado: aparece no site. Desligado: fica guardado como rascunho, só você vê aqui no painel." />
-          <Chave marcado={f.na_vitrine} onChange={muda('na_vitrine')} titulo="Vitrine de Projetos"
-            dica="O carrossel grande “Projetos”, com a capa e o botão “Ver case”. Precisa de capa." />
-          <Chave marcado={f.na_faixa} onChange={muda('na_faixa')} titulo="Faixa de logos"
-            dica="A faixa “Marcas que ajudamos a tornar únicas”, que passa sozinha. Precisa de logo." />
-          {f.link_case && (
-            <p className="ad-mudo">
-              Este projeto usa a página de case antiga (<code>{f.link_case}</code>).{' '}
-              <button type="button" className="ad-link" onClick={() => setF((x) => ({ ...x, link_case: null }))}>
-                Usar a página nova, montada com as informações e fotos acima
-              </button>
-            </p>
-          )}
-        </section>
 
         {erro && <p className="ad-erro" role="alert">{erro}</p>}
 
