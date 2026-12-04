@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 import Login from './Login.jsx'
-import Painel from './Painel.jsx'
+import Casca from './Casca.jsx'
+import { marcarComoAdmin } from '../lib/rastreio.js'
 import './admin.css'
 
 /* Área do Pedro (/admin).
@@ -26,7 +27,11 @@ export default function Admin() {
 
   useEffect(() => {
     if (!sessao) { setEhAdmin(undefined); return }
-    supabase.rpc('is_admin').then(({ data }) => setEhAdmin(Boolean(data)))
+    supabase.rpc('is_admin').then(({ data }) => {
+      setEhAdmin(Boolean(data))
+      /* este navegador é do Pedro: as visitas dele não entram na contagem */
+      if (data) marcarComoAdmin()
+    })
   }, [sessao])
 
   if (sessao === undefined || (sessao && ehAdmin === undefined)) {
@@ -44,5 +49,5 @@ export default function Admin() {
       </div>
     )
   }
-  return <Painel email={sessao.user.email} />
+  return <Casca email={sessao.user.email} />
 }

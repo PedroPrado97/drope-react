@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { useIdioma } from '../context/Idioma.jsx'
+import { supabase } from '../lib/supabase.js'
+import { registrarClique } from '../lib/rastreio.js'
 
 /* CTA: formulário em duas colunas sobre o vídeo de fundo. Ao enviar, as respostas vão para o WhatsApp do estúdio. */
 const OPCOES = [
@@ -15,7 +17,7 @@ export const WHATSAPP_NUMERO = '5577999709584'
 const VAZIO = { nome: '', whatsapp: '', empresa: '', cidade: '', opcao: '', sobre: '' }
 
 export default function Cta() {
-  const { t } = useIdioma()
+  const { t, idioma } = useIdioma()
   const [aba, setAba] = useState('orcamento')
   const [dados, setDados] = useState(VAZIO)
   const [erro, setErro] = useState('')
@@ -39,6 +41,16 @@ export default function Cta() {
       `*Procura:* ${dados.opcao}`,
       `*Sobre o projeto:* ${dados.sobre || '-'}`,
     ]
+    /* guarda o pedido no painel do estúdio (sem travar o envio pelo WhatsApp) */
+    let origem = ''
+    try { origem = sessionStorage.getItem('drope-origem') || '' } catch { /* segue */ }
+    supabase.from('pedidos').insert({
+      nome: dados.nome.trim().slice(0, 120), whatsapp: dados.whatsapp.trim().slice(0, 40),
+      empresa: dados.empresa.trim().slice(0, 160), cidade: dados.cidade.trim().slice(0, 120),
+      opcao: dados.opcao.slice(0, 200), sobre: dados.sobre.trim().slice(0, 3000),
+      idioma: (idioma || '').slice(0, 10), origem: origem.slice(0, 120),
+    }).then(() => {}, () => {})
+    registrarClique('formulario')
     window.open(`https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(linhas.join('\n'))}`, '_blank', 'noopener')
   }
 

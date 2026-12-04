@@ -1,14 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 import Editor from './Editor.jsx'
-import TrocarSenha from './TrocarSenha.jsx'
 
 /* Tela principal do painel: lista de projetos, busca, ordem e botões de ação. */
-export default function Painel({ email }) {
+export default function Painel() {
   const [projetos, setProjetos] = useState(null)
   const [erro, setErro] = useState('')
   const [editando, setEditando] = useState(null)      // null = lista; {} = novo; objeto = editar
-  const [senhaAberta, setSenhaAberta] = useState(false)
   const [busca, setBusca] = useState('')
   const [aviso, setAviso] = useState('')
 
@@ -62,15 +60,13 @@ export default function Painel({ email }) {
 
   if (editando) {
     return (
-      <div className="ad">
-        <Topo email={email} onSenha={() => setSenhaAberta(true)} />
+      <>
         <Editor
           projeto={editando}
           proximaOrdem={(projetos?.length || 0) + 1}
           onFechar={fecharEditor}
         />
-        {senhaAberta && <TrocarSenha onFechar={() => setSenhaAberta(false)} />}
-      </div>
+      </>
     )
   }
 
@@ -78,8 +74,7 @@ export default function Painel({ email }) {
   const visiveis = (projetos || []).filter((p) => !filtro || p.nome.toLowerCase().includes(filtro))
 
   return (
-    <div className="ad">
-      <Topo email={email} onSenha={() => setSenhaAberta(true)} />
+    <>
 
       <main className="ad-wrap">
         <div className="ad-titulo">
@@ -138,8 +133,7 @@ export default function Painel({ email }) {
         </ul>
       </main>
 
-      {senhaAberta && <TrocarSenha onFechar={() => setSenhaAberta(false)} />}
-    </div>
+    </>
   )
 }
 
@@ -153,24 +147,5 @@ function Botao({ p, campo, txt, falta, onTrocar }) {
       onClick={() => onTrocar(p, campo)}>
       <span aria-hidden="true">{ligado ? '✓' : '○'}</span> {txt}
     </button>
-  )
-}
-
-function Topo({ email, onSenha }) {
-  return (
-    <header className="ad-topo">
-      <div className="ad-wrap ad-topo-in">
-        <a href="/admin" className="ad-marca">
-          <img src="/images/logo-branco.webp" alt="Drope Studio" />
-          <span>Painel</span>
-        </a>
-        <nav className="ad-topo-nav">
-          <span className="ad-mudo ad-email">{email}</span>
-          <a className="ad-bt ad-bt-leve" href="/" target="_blank" rel="noopener">Ver site ↗</a>
-          <button className="ad-bt ad-bt-leve" onClick={onSenha}>Trocar senha</button>
-          <button className="ad-bt ad-bt-leve" onClick={() => supabase.auth.signOut()}>Sair</button>
-        </nav>
-      </div>
-    </header>
   )
 }
