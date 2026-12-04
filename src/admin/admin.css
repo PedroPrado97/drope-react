@@ -119,3 +119,6 @@ main.ad-wrap{background:none;overflow:visible}
   .ad-rodape-form .ad-bt-cheio{flex:1}
   .ad-espaco{display:none}
 }
+.ad-senha{position:relative;display:block}
+.ad-senha input{padding-right:130px !important}
+.ad-senha .ad-link{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:14px}

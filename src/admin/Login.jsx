@@ -6,14 +6,15 @@ export default function Login() {
   const [senha, setSenha] = useState('')
   const [erro, setErro] = useState('')
   const [enviando, setEnviando] = useState(false)
+  const [ver, setVer] = useState(false)
 
   const entrar = async (e) => {
     e.preventDefault()
     setErro('')
     setEnviando(true)
-    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password: senha })
+    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password: senha.trim() })
     setEnviando(false)
-    if (error) setErro('E-mail ou senha incorretos. Confira e tente de novo.')
+    if (error) setErro('E-mail ou senha incorretos. Confira letras maiúsculas e minúsculas (use "Mostrar senha") e tente de novo.')
   }
 
   return (
@@ -29,7 +30,10 @@ export default function Login() {
         </label>
         <label className="ad-campo">
           <span>Senha</span>
-          <input type="password" autoComplete="current-password" value={senha} onChange={(e) => setSenha(e.target.value)} required />
+          <span className="ad-senha">
+            <input type={ver ? 'text' : 'password'} autoComplete="current-password" value={senha} onChange={(e) => setSenha(e.target.value)} required />
+            <button type="button" className="ad-link" onClick={() => setVer((v) => !v)}>{ver ? 'Esconder' : 'Mostrar senha'}</button>
+          </span>
         </label>
 
         {erro && <p className="ad-erro" role="alert">{erro}</p>}
