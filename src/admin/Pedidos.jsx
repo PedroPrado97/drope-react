@@ -27,6 +27,7 @@ export default function Pedidos({ onMudou, podeEditar }) {
   const [erro, setErro] = useState('')
   const [filtro, setFiltro] = useState('todos')
   const [aberto, setAberto] = useState(null)
+  const [busca, setBusca] = useState('')
 
   const carregar = useCallback(async () => {
     const { data, error } = await supabase.from('pedidos').select('*').order('criado_em', { ascending: false }).limit(500)
@@ -56,105 +57,169 @@ export default function Pedidos({ onMudou, podeEditar }) {
     const { error } = await supabase.from('pedidos').delete().eq('id', p.id)
     if (error) return avisar('Não foi possível apagar. Tente de novo.', 'erro')
     setLista((l) => l.filter((x) => x.id !== p.id))
+    setAberto(null)
     avisar('Pedido apagado.')
     onMudou?.()
   }
 
   const contagem = (id) => (lista || []).filter((p) => (id === 'incompleto' ? !p.enviado : p.status === id)).length
-  const visiveis = (lista || []).filter((p) => filtro === 'todos' || (filtro === 'incompleto' ? !p.enviado : p.status === filtro))
+  const termo = busca.trim().toLowerCase()
+  const visiveis = (lista || []).filter((p) => (filtro === 'todos' || (filtro === 'incompleto' ? !p.enviado : p.status === filtro))
+    && (!termo || [p.nome, p.empresa, p.cidade, p.whatsapp].join(' ').toLowerCase().includes(termo)))
+  const sel = (lista || []).find((p) => p.id === aberto) || null
+  /* no computador, abre o primeiro da lista automaticamente */
+  useEffect(() => {
+    if (!aberto && lista?.length && window.matchMedia('(min-width: 1001px)').matches) setAberto(lista[0].id)
+  }, [lista])
+
+  const copiar = async (txt, oque) => {
+    try { await navigator.clipboard.writeText(txt); avisar(`${oque} copiado.`) } catch { avisar('Não deu para copiar.', 'erro') }
+  }
 
   return (
-    <main className="ad-wrap ad-pagina">
+    <main className={'ad-wrap ad-pagina ad-pedidos-tela' + (sel ? ' com-sel' : '')}>
       <div className="ad-titulo">
         <div>
           <h1>Pedidos</h1>
-          <p className="ad-mudo">
-            Tudo que as pessoas preenchem no formulário “Pedir orçamento” do site aparece aqui, <b>mesmo quem
-            não chegou a clicar em enviar</b> (esses ficam marcados como “Não enviou”). Mude a situação para organizar quem já foi atendido.
-          </p>
+          <p className="ad-mudo">Tudo que as pessoas preenchem no orçamento do site, <b>mesmo quem não clicou em enviar</b>. Chegam aqui na hora.</p>
         </div>
       </div>
 
       {erro && <p className="ad-erro" role="alert">{erro}</p>}
 
-      <div className="ad-filtros" role="group" aria-label="Filtrar pedidos">
-        <button className={'ad-filtro' + (filtro === 'todos' ? ' on' : '')} onClick={() => setFiltro('todos')}>
-          Todos <span>{lista?.length ?? '…'}</span>
-        </button>
-        {SITUACOES.map((s) => (
-          <button key={s.id} className={'ad-filtro' + (filtro === s.id ? ' on' : '')} onClick={() => setFiltro(s.id)}>
-            {s.txt} <span>{lista ? contagem(s.id) : '…'}</span>
+      <div className="ad-ped-resumo">
+        {[{ id: 'novo', txt: 'Novos' }, { id: 'conversando', txt: 'Em conversa' }, { id: 'fechado', txt: 'Fechados' }, { id: 'incompleto', txt: 'Não enviaram' }].map((c) => (
+          <button key={c.id} className={'ad-ped-num ad-ped-num-' + c.id + (filtro === c.id ? ' on' : '')} onClick={() => setFiltro(filtro === c.id ? 'todos' : c.id)}>
+            <strong>{lista ? contagem(c.id) : '…'}</strong><span>{c.txt}</span>
           </button>
         ))}
-        <button className={'ad-filtro' + (filtro === 'incompleto' ? ' on' : '')} onClick={() => setFiltro('incompleto')}>
-          Não enviaram <span>{lista ? contagem('incompleto') : '…'}</span>
-        </button>
       </div>
 
-      {!lista && !erro && <p className="ad-mudo">Carregando…</p>}
-      {lista && visiveis.length === 0 && (
-        <div className="ad-vazio">
-          <p><b>{filtro === 'todos' ? 'Nenhum pedido ainda.' : 'Nenhum pedido nesta situação.'}</b></p>
-          <p className="ad-mudo">Quando alguém preencher o formulário do site, ele aparece aqui.</p>
-        </div>
-      )}
+      <div className="ad-ped-colunas">
+        <section className="ad-ped-lista" aria-label="Lista de pedidos">
+          <div className="ad-ped-ferr">
+            <label className="ad-busca-caixa">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
+              <input type="search" placeholder="Buscar nome, empresa, cidade…" value={busca} onChange={(e) => setBusca(e.target.value)} aria-label="Buscar pedido" />
+            </label>
+            <select className="ad-select ad-ped-filtro" value={filtro} onChange={(e) => setFiltro(e.target.value)} aria-label="Filtrar por situação">
+              <option value="todos">Todos ({lista?.length ?? 0})</option>
+              {SITUACOES.map((s) => <option key={s.id} value={s.id}>{s.txt} ({contagem(s.id)})</option>)}
+              <option value="incompleto">Não enviaram ({contagem('incompleto')})</option>
+            </select>
+          </div>
 
-      <ul className="ad-pedidos">
-        {visiveis.map((p) => {
-          const aberta = aberto === p.id
-          return (
-            <li key={p.id} className={'ad-pedido' + (p.status === 'novo' ? ' ad-pedido-novo' : '')}>
-              <button className="ad-pedido-topo" onClick={() => setAberto(aberta ? null : p.id)} aria-expanded={aberta}>
-                <span className={'ad-situacao ad-sit-' + p.status}>{nomeSituacao[p.status]}</span>
-                <strong>{p.nome || 'Sem nome'}</strong>
-                {!p.enviado && <span className="ad-selo ad-selo-aviso" title="Preencheu o formulário mas não clicou em enviar">Não enviou</span>}
-                <span className="ad-mudo ad-pedido-resumo">{[p.empresa, p.cidade].filter(Boolean).join(' · ')}</span>
-                <span className="ad-mudo ad-pedido-data">{dataBonita(p.enviado ? p.criado_em : p.atualizado_em)}</span>
-                <span className="ad-seta" aria-hidden="true">{aberta ? '▴' : '▾'}</span>
+          {!lista && !erro && [0, 1, 2].map((k) => <div key={k} className="ad-esqueleto" style={{ height: 84, marginBottom: 8 }} />)}
+          {lista && visiveis.length === 0 && (
+            <div className="ad-vazio">
+              <p><b>{lista.length === 0 ? 'Nenhum pedido ainda.' : 'Nada encontrado.'}</b></p>
+              <p className="ad-mudo">{lista.length === 0 ? 'Quando alguém preencher o orçamento do site, aparece aqui na hora.' : 'Mude o filtro ou a busca.'}</p>
+            </div>
+          )}
+          <ul className="ad-ped-itens">
+            {visiveis.map((p, k) => (
+              <li key={p.id} style={{ '--i': Math.min(k, 10) }}>
+                <button className={'ad-ped-item' + (aberto === p.id ? ' on' : '') + (p.status === 'novo' ? ' novo' : '')} onClick={() => setAberto(p.id)} aria-current={aberto === p.id}>
+                  <span className={'ad-ped-avatar ad-sit-borda-' + p.status} aria-hidden="true">{(p.nome || '?').trim().charAt(0).toUpperCase()}</span>
+                  <span className="ad-ped-item-txt">
+                    <span className="ad-ped-item-linha"><strong>{p.nome || 'Sem nome'}</strong><time>{haQuanto(p.enviado ? p.criado_em : p.atualizado_em)}</time></span>
+                    <span className="ad-mudo">{[p.empresa, p.cidade].filter(Boolean).join(' · ') || p.whatsapp || '—'}</span>
+                    <span className="ad-ped-item-selos">
+                      <span className={'ad-situacao ad-sit-' + p.status}>{nomeSituacao[p.status]}</span>
+                      {!p.enviado && <span className="ad-selo ad-selo-aviso">Não enviou</span>}
+                    </span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="ad-ped-detalhe" aria-label="Pedido aberto">
+          {!sel ? (
+            <div className="ad-ped-nada">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4zM8 9h8M8 12h5" /></svg>
+              <p>Escolha um pedido na lista para ver os detalhes.</p>
+            </div>
+          ) : (
+            <article className="ad-ped-card" key={sel.id}>
+              <button className="ad-ped-voltar" onClick={() => setAberto(null)}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg> Pedidos
               </button>
+              <header className="ad-ped-cab">
+                <span className={'ad-ped-avatar grande ad-sit-borda-' + sel.status} aria-hidden="true">{(sel.nome || '?').trim().charAt(0).toUpperCase()}</span>
+                <div>
+                  <h2>{sel.nome || 'Sem nome'}</h2>
+                  <p className="ad-mudo">{[sel.empresa, sel.cidade].filter(Boolean).join(' · ') || 'Sem empresa informada'}</p>
+                  <p className="ad-ped-quando">{sel.enviado ? 'Enviado' : 'Preenchido'} em {dataBonita(sel.enviado ? sel.criado_em : sel.atualizado_em)}{sel.origem ? ` · veio de ${sel.origem}` : ''}</p>
+                </div>
+              </header>
 
-              {aberta && (
-                <div className="ad-pedido-corpo">
-                  {!p.enviado && (
-                    <p className="ad-info">Esta pessoa começou a preencher o formulário, mas <b>não clicou em enviar</b>. Vale chamar no WhatsApp.</p>
-                  )}
-                  <dl className="ad-dados">
-                    <div><dt>WhatsApp</dt><dd>{p.whatsapp || '—'}</dd></div>
-                    <div><dt>Empresa</dt><dd>{p.empresa || '—'}</dd></div>
-                    <div><dt>Cidade</dt><dd>{p.cidade || '—'}</dd></div>
-                    <div><dt>Veio de</dt><dd>{p.origem || 'direto / não identificado'}</dd></div>
-                    <div className="ad-dados-largo"><dt>O que procura</dt><dd>{p.opcao || '—'}</dd></div>
-                    <div className="ad-dados-largo"><dt>Sobre o projeto</dt><dd className="ad-quebra">{p.sobre || '—'}</dd></div>
-                  </dl>
+              {!sel.enviado && (
+                <p className="ad-info">Começou a preencher, mas <b>não clicou em enviar</b>. Vale chamar no WhatsApp enquanto o interesse está quente.</p>
+              )}
 
-                  {podeEditar && <div className="ad-grade">
-                    <label className="ad-campo">
-                      <span>Situação</span>
-                      <select className="ad-select" value={p.status} onChange={(e) => salvar(p.id, { status: e.target.value })}>
-                        {SITUACOES.map((s) => <option key={s.id} value={s.id}>{s.txt}</option>)}
-                      </select>
-                    </label>
-                    <Anotacao valor={p.anotacao} onSalvar={(v) => salvar(p.id, { anotacao: v })} />
-                  </div>}
+              <div className="ad-ped-acoes">
+                {sel.whatsapp && (
+                  <a className="ad-bt ad-bt-cheio ad-bt-whats" href={`https://wa.me/${numeroWhats(sel.whatsapp)}`} target="_blank" rel="noopener"
+                    onClick={() => podeEditar && sel.status === 'novo' && salvar(sel.id, { status: 'conversando' })}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-2.9.8.8-2.8-.2-.3A8 8 0 1 1 12 20z"/></svg>
+                    Responder no WhatsApp
+                  </a>
+                )}
+                {sel.whatsapp && <button className="ad-bt ad-bt-leve" onClick={() => copiar(sel.whatsapp, 'Número')}>Copiar número</button>}
+              </div>
 
-                  <div className="ad-linha">
-                    {p.whatsapp && (
-                      <a className="ad-bt ad-bt-cheio" href={`https://wa.me/${numeroWhats(p.whatsapp)}`} target="_blank" rel="noopener"
-                        onClick={() => podeEditar && p.status === 'novo' && salvar(p.id, { status: 'conversando' })}>
-                        Responder no WhatsApp ↗
-                      </a>
-                    )}
-                    <span className="ad-espaco" />
-                    {podeEditar && <button className="ad-bt ad-bt-perigo" onClick={() => excluir(p)}>Apagar</button>}
-                  </div>
+              {podeEditar && (
+                <div className="ad-ped-etapas" role="radiogroup" aria-label="Situação do pedido">
+                  {SITUACOES.map((s) => (
+                    <button key={s.id} role="radio" aria-checked={sel.status === s.id}
+                      className={'ad-ped-etapa ad-etapa-' + s.id + (sel.status === s.id ? ' on' : '')}
+                      onClick={() => sel.status !== s.id && salvar(sel.id, { status: s.id })}>
+                      <span className="ad-ped-etapa-ponto" aria-hidden="true" />{s.txt}
+                    </button>
+                  ))}
                 </div>
               )}
-            </li>
-          )
-        })}
-      </ul>
+
+              <dl className="ad-ped-dados">
+                <div><dt>WhatsApp</dt><dd>{sel.whatsapp || '—'}</dd></div>
+                <div><dt>Empresa</dt><dd>{sel.empresa || '—'}</dd></div>
+                <div><dt>Cidade</dt><dd>{sel.cidade || '—'}</dd></div>
+                <div><dt>Veio de</dt><dd>{sel.origem ? sel.origem.charAt(0).toUpperCase() + sel.origem.slice(1) : 'Direto'}</dd></div>
+              </dl>
+
+              <div className="ad-ped-bloco">
+                <h3>O que procura</h3>
+                <p>{sel.opcao || <span className="ad-mudo">Ainda não escolheu.</span>}</p>
+              </div>
+              <div className="ad-ped-bloco">
+                <h3>Sobre o projeto</h3>
+                {sel.sobre ? <blockquote className="ad-quebra">{sel.sobre}</blockquote> : <p className="ad-mudo">A pessoa não escreveu nada.</p>}
+              </div>
+
+              {podeEditar && <Anotacao key={sel.id} valor={sel.anotacao} onSalvar={(v) => salvar(sel.id, { anotacao: v })} />}
+
+              {podeEditar && (
+                <div className="ad-ped-pe">
+                  <button className="ad-link ad-perigo-txt" onClick={() => excluir(sel)}>Apagar pedido</button>
+                </div>
+              )}
+            </article>
+          )}
+        </section>
+      </div>
     </main>
   )
+}
+
+function haQuanto(iso) {
+  const s = Math.max(0, (Date.now() - new Date(iso)) / 1000)
+  if (s < 60) return 'agora'
+  if (s < 3600) return `${Math.round(s / 60)} min`
+  if (s < 86400) return `${Math.round(s / 3600)} h`
+  if (s < 7 * 86400) return `${Math.round(s / 86400)} d`
+  return new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })
 }
 
 /* Campo de anotação: salva quando a pessoa sai do campo */

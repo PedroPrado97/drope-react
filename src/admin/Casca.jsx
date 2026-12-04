@@ -28,6 +28,8 @@ export default function Casca({ acesso, onAtualizar }) {
     return partes.some((p) => p.id === h) ? h : partes[0].id
   }
   const [parte, setParte] = useState(daUrl)
+  const [recolhido, setRecolhido] = useState(() => { try { return localStorage.getItem('drope-menu-recolhido') === '1' } catch { return false } })
+  const alternarMenu = () => setRecolhido((v) => { try { localStorage.setItem('drope-menu-recolhido', v ? '0' : '1') } catch { /* segue */ } return !v })
   const [novos, setNovos] = useState(0)
 
   const contarNovos = () => {
@@ -68,8 +70,8 @@ export default function Casca({ acesso, onAtualizar }) {
 
   return (
     <AoVivoProvider permissoes={acesso.permissoes} onPedido={contarNovos}>
-    <div className="ad ad-casca">
-      <Lateral partes={partes} parte={parte} ir={ir} novos={novos} nome={primeiroNome} funcao={acesso.funcao} />
+    <div className={'ad ad-casca' + (recolhido ? ' recolhido' : '')}>
+      <Lateral partes={partes} parte={parte} ir={ir} novos={novos} nome={primeiroNome} funcao={acesso.funcao} recolhido={recolhido} onAlternar={alternarMenu} />
 
       <div className="ad-conteudo" key={parte}>
         {parte === 'visao' && <VisaoGeral nome={primeiroNome} acesso={acesso} onVerPedidos={() => ir('pedidos')} />}
@@ -86,7 +88,7 @@ export default function Casca({ acesso, onAtualizar }) {
 
 /* Menu: lateral no computador; no celular vira um dock de vidro flutuante.
    Uma "lente" desliza até o item escolhido (mede o botão e anima posição e tamanho). */
-function Lateral({ partes, parte, ir, novos, nome, funcao }) {
+function Lateral({ partes, parte, ir, novos, nome, funcao, recolhido, onAlternar }) {
   const aoVivo = useAoVivo()
   const online = aoVivo?.online?.length || 0
   const menu = useRef(null)
@@ -103,27 +105,33 @@ function Lateral({ partes, parte, ir, novos, nome, funcao }) {
     if (menu.current) ro.observe(menu.current)
     window.addEventListener('resize', medir)
     return () => { ro.disconnect(); window.removeEventListener('resize', medir) }
-  }, [parte, partes.length])
+  }, [parte, partes.length, recolhido])
 
   return (
     <aside className="ad-lateral">
-      <a href="/admin" className="ad-lateral-marca" aria-label="Painel Drope Studio">
-        <Simbolo className="ad-lateral-simbolo" />
-        <span>Drope<br />Studio</span>
-      </a>
+      <div className="ad-lateral-cab">
+        <a href="/admin" className="ad-lateral-marca" aria-label="Painel Drope Studio">
+          <Simbolo className="ad-lateral-simbolo" />
+          <span className="ad-some">Drope<br />Studio</span>
+        </a>
+        <button className="ad-recolher" onClick={onAlternar} aria-expanded={!recolhido}
+          aria-label={recolhido ? 'Abrir o menu' : 'Recolher o menu'} title={recolhido ? 'Abrir o menu' : 'Recolher o menu'}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3" /><path d="M9 4v16" /><path className="ad-recolher-seta" d="M15.5 10l-2 2 2 2" /></svg>
+        </button>
+      </div>
       <nav className="ad-menu" aria-label="Partes do painel" ref={menu}>
         {lente && (
           <span className="ad-lente" aria-hidden="true"
             style={{ transform: `translate(${lente.x}px, ${lente.y}px)`, width: lente.w, height: lente.h }} />
         )}
         {partes.map((p, i) => (
-          <button key={p.id} data-parte={p.id} style={{ '--i': i }}
+          <button key={p.id} data-parte={p.id} style={{ '--i': i }} title={recolhido ? p.txt : undefined}
             className={'ad-menu-item' + (parte === p.id ? ' on' : '')} aria-current={parte === p.id ? 'page' : undefined} onClick={() => ir(p.id)}>
             <span className="ad-menu-icone">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d={p.icone} /></svg>
               {p.id === 'pedidos' && novos > 0 && <span className="ad-contador" aria-label={`${novos} novos`}>{novos}</span>}
             </span>
-            <span className="ad-menu-txt">{p.txt}</span>
+            <span className="ad-menu-txt ad-some">{p.txt}</span>
             {p.id === 'visao' && online > 0 && (
               <span className="ad-menu-vivo" title={`${online} ${online === 1 ? 'pessoa' : 'pessoas'} no site agora`}>
                 <span className="ad-pulso" aria-hidden="true" />{online}
@@ -135,16 +143,16 @@ function Lateral({ partes, parte, ir, novos, nome, funcao }) {
       <div className="ad-lateral-pe">
         <div className="ad-eu">
           <span className="ad-avatar" aria-hidden="true">{nome.charAt(0).toUpperCase()}</span>
-          <span><b>{nome}</b><small>{funcao}</small></span>
+          <span className="ad-some"><b>{nome}</b><small>{funcao}</small></span>
         </div>
         <div className="ad-lateral-acoes">
           <a className="ad-lateral-link" href="/" target="_blank" rel="noopener">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>
-            Ver site
+            <span className="ad-some">Ver site</span>
           </a>
           <button className="ad-lateral-link" onClick={() => supabase.auth.signOut()}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10" /></svg>
-            Sair
+            <span className="ad-some">Sair</span>
           </button>
         </div>
       </div>
