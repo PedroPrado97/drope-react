@@ -81,7 +81,7 @@ export default function Pedidos({ onMudou, podeEditar }) {
       <div className="ad-titulo">
         <div>
           <h1>Pedidos</h1>
-          <p className="ad-mudo">Tudo que as pessoas preenchem no orçamento do site, <b>mesmo quem não clicou em enviar</b>. Chegam aqui na hora.</p>
+          <p className="ad-mudo ad-ped-intro">Tudo que as pessoas preenchem no orçamento do site, <b>mesmo quem não clicou em enviar</b>. Chegam aqui na hora.</p>
         </div>
       </div>
 
@@ -167,7 +167,12 @@ export default function Pedidos({ onMudou, podeEditar }) {
                     Responder no WhatsApp
                   </a>
                 )}
-                {sel.whatsapp && <button className="ad-bt ad-bt-leve" onClick={() => copiar(sel.whatsapp, 'Número')}>Copiar número</button>}
+                {sel.whatsapp && (
+                  <button className="ad-bt ad-bt-leve ad-ped-copiar" onClick={() => copiar(sel.whatsapp, 'Número')} aria-label="Copiar número" title="Copiar número">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a1 1 0 0 1 1-1h10" /></svg>
+                    <span className="ad-ped-copiar-txt">Copiar número</span>
+                  </button>
+                )}
               </div>
 
               {podeEditar && (

@@ -1093,3 +1093,68 @@ button.ad-eu:focus-visible{outline:2px solid var(--v);outline-offset:2px}
   .ad-disp ul{font-size:14px}
   .ad-visao .ad-nota{font-size:12px;line-height:1.5}
 }
+
+/* =================== PEDIDOS NO CELULAR =================== */
+.ad-ped-copiar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:700px){
+  .ad-pedidos-tela{padding-top:22px}
+  .ad-pedidos-tela .ad-titulo{margin-bottom:14px}
+  .ad-pedidos-tela h1{font-size:30px}
+  .ad-ped-intro{display:none}
+  /* resumo: faixa de chips que rola para o lado */
+  .ad-ped-resumo{display:flex;gap:8px;overflow-x:auto;margin:0 -18px 14px;padding:2px 18px 4px;scrollbar-width:none;scroll-snap-type:x proximity}
+  .ad-ped-resumo::-webkit-scrollbar{display:none}
+  .ad-ped-num{flex:0 0 auto;flex-direction:row;align-items:baseline;gap:7px;padding:9px 14px 9px 16px;border-radius:999px;scroll-snap-align:start}
+  .ad-ped-num::before{top:50%;bottom:auto;left:9px;width:6px;height:6px;border-radius:50%;transform:translateY(-50%)}
+  .ad-ped-num strong{font-size:17px;margin-left:4px}
+  .ad-ped-num span{font-size:13px;white-space:nowrap}
+  .ad-ped-num:hover{transform:none}
+  /* busca + filtro na mesma linha */
+  .ad-ped-ferr{flex-direction:row;gap:8px}
+  .ad-ped-ferr .ad-busca-caixa{flex:1;min-width:0}
+  .ad-ped-ferr .ad-busca-caixa input{padding-top:10px!important;padding-bottom:10px!important;font-size:15px}
+  .ad-ped-filtro{flex:0 0 132px;padding:10px 32px 10px 12px!important;font-size:14px!important;border-radius:999px!important;background-position:right 12px center!important}
+  /* itens da lista */
+  .ad-ped-itens{gap:4px}
+  .ad-ped-item{padding:11px 12px;gap:11px;border-radius:14px}
+  .ad-ped-avatar{width:38px;height:38px;font-size:15px}
+  .ad-ped-item-linha strong{font-size:15.5px}
+  .ad-ped-item-txt>.ad-mudo{font-size:13px}
+  .ad-ped-item.novo::after{top:14px}
+  /* pedido aberto */
+  .ad-ped-card{padding:16px;gap:16px;border-radius:18px}
+  .ad-ped-voltar{font-size:14px}
+  .ad-ped-cab{gap:12px;align-items:flex-start}
+  .ad-ped-avatar.grande{width:48px;height:48px;font-size:19px}
+  .ad-ped-cab h2{font-size:22px;line-height:1.15}
+  .ad-ped-cab .ad-mudo{font-size:13.5px}
+  .ad-ped-quando{font-size:12px}
+  .ad-ped-acoes{flex-wrap:nowrap;gap:8px}
+  .ad-ped-acoes .ad-bt-whats{flex:1;min-height:50px;font-size:15.5px;white-space:nowrap}
+  .ad-ped-acoes .ad-ped-copiar{flex:0 0 50px;width:50px;min-height:50px;padding:0}
+  .ad-ped-copiar-txt{display:none}
+  /* situação: 4 numa linha que rola */
+  .ad-ped-etapas{display:flex;overflow-x:auto;scrollbar-width:none;gap:4px;padding:4px;border-radius:14px}
+  .ad-ped-etapas::-webkit-scrollbar{display:none}
+  .ad-ped-etapa{flex:1 0 auto;padding:9px 12px;font-size:13px}
+  /* dados em lista */
+  .ad-ped-dados{grid-template-columns:1fr;gap:0;background:var(--sup);border-radius:14px}
+  .ad-ped-dados div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:11px 14px;border-top:1px solid var(--borda)}
+  .ad-ped-dados div:first-child{border-top:none}
+  .ad-ped-dados dt{font-size:13px;flex-shrink:0}
+  .ad-ped-dados dd{margin:0;font-size:14.5px;text-align:right}
+  .ad-ped-bloco h3{font-size:12.5px}
+  .ad-ped-bloco p,.ad-ped-bloco blockquote{font-size:15px}
+  .ad-ped-bloco blockquote{padding:12px 14px}
+  .ad-ped-card .ad-campo textarea{font-size:15px}
+  .ad-ped-pe{justify-content:center}
+}
+@media (max-width:700px){
+  .ad-ped-etapas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible;gap:3px}
+  .ad-ped-etapa{padding:9px 2px;font-size:12px;gap:5px;white-space:nowrap}
+  .ad-ped-etapa-ponto{width:6px;height:6px}
+  .ad-ped-item-linha{padding-right:20px}
+  .ad-ped-item.novo::after{right:11px;top:17px}
+}
+@media (max-width:360px){ .ad-ped-etapa-ponto{display:none} .ad-ped-etapa{font-size:11.5px} }
+@media (max-width:700px){ .ad-ped-etapa-ponto{display:none} .ad-ped-etapa{font-size:12.5px;padding:10px 2px} }
