@@ -796,3 +796,80 @@ button.ad-feed-txt:hover{color:#fff;text-decoration:underline;text-underline-off
   .ad-ped-cab h2{font-size:23px}
   .ad-ped-acoes .ad-bt{flex:1}
 }
+
+/* =================== FOTO DE PERFIL =================== */
+.ad-avatar{overflow:hidden}
+.ad-avatar.com-foto{background:var(--sup3)}
+.ad-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+button.ad-eu{width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer;transition:background .2s,border-color .2s}
+button.ad-eu:hover{background:rgba(255,255,255,.07);border-color:var(--borda2)}
+button.ad-eu:focus-visible{outline:2px solid var(--v);outline-offset:2px}
+.ad-avatar-xl{width:112px;height:112px;font-size:44px;box-shadow:0 0 0 4px var(--sup),0 0 0 6px rgba(109,194,73,.55),0 18px 40px -14px rgba(0,0,0,.7)}
+
+/* =================== MINHA CONTA v2 =================== */
+.ad-perfil{position:relative;border-radius:var(--r3);overflow:hidden;border:1px solid var(--borda2);background:var(--sup);box-shadow:var(--sombra);margin-bottom:18px;animation:adSubir .5s var(--ease) both}
+.ad-perfil-capa{height:120px;background:
+  radial-gradient(80% 140% at 100% 0%,rgba(109,194,73,.55),transparent 60%),
+  radial-gradient(60% 120% at 0% 100%,rgba(59,144,63,.6),transparent 60%),
+  linear-gradient(135deg,#12312C,#1d5a33 60%,#3B903F)}
+.ad-perfil-corpo{display:flex;align-items:flex-end;gap:22px;padding:0 26px 24px;margin-top:-56px;flex-wrap:wrap}
+.ad-perfil-foto{position:relative;flex-shrink:0}
+.ad-perfil-trocar{position:absolute;right:2px;bottom:2px;width:36px;height:36px;border-radius:50%;border:2px solid var(--sup);background:var(--v);color:#06160C;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.ad-perfil-trocar:hover{transform:scale(1.1)}
+.ad-perfil-trocar:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.ad-perfil-trocar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ad-perfil-txt{flex:1;min-width:220px;display:flex;flex-direction:column;gap:4px;padding-bottom:2px}
+.ad-perfil-txt h1{font-size:clamp(26px,3vw,34px)}
+.ad-perfil-selos{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.ad-perfil-acoes{display:flex;gap:8px;flex-wrap:wrap}
+.ad-conta-grade{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:18px;align-items:start}
+.ad-conta-grade>.ad-bloco{margin-bottom:0;animation:adSubir .5s var(--ease) both}
+.ad-conta-grade>.ad-bloco:nth-child(2){animation-delay:.08s;grid-row:span 2}
+.ad-conta-grade>.ad-bloco:nth-child(3){animation-delay:.16s}
+.ad-conta-form{display:flex;flex-direction:column;gap:14px}
+.ad-conta-form .ad-bt{align-self:flex-start}
+.ad input:disabled{opacity:.6;cursor:not-allowed}
+.ad-seguranca{gap:0}
+.ad-seg-item{display:flex;gap:14px;padding:16px 0;border-top:1px solid var(--borda)}
+.ad-seg-item:first-of-type{border-top:none;padding-top:6px}
+.ad-seg-item>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
+.ad-seg-item h3{margin:0;font-size:16px;font-weight:700}
+.ad-seg-icone{flex-shrink:0;width:40px;height:40px;border-radius:12px;background:var(--sup3);display:flex;align-items:center;justify-content:center;color:var(--txt2)}
+.ad-seg-icone svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ad-seg-item.ok .ad-seg-icone{background:rgba(109,194,73,.14);color:var(--v)}
+.ad-seg-item.alerta .ad-seg-icone{background:rgba(231,182,92,.14);color:var(--aviso)}
+.ad-seg-item .ad-2fa p{font-size:14px}
+.ad-seg-item .ad-bt{align-self:flex-start}
+
+/* recorte da foto */
+.ad-recorte{align-items:center;text-align:center}
+.ad-recorte .ad-linha{justify-content:center}
+.ad-recorte-area{position:relative;overflow:hidden;border-radius:20px;background:#000;cursor:grab;touch-action:none;user-select:none;max-width:100%}
+.ad-recorte-area:active{cursor:grabbing}
+.ad-recorte-area img{position:absolute;left:50%;top:50%;max-width:none;pointer-events:none}
+.ad-recorte-circulo{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 999px rgba(0,0,0,.55);outline:2px solid rgba(255,255,255,.85);outline-offset:-2px;pointer-events:none}
+.ad-recorte-zoom{display:flex;align-items:center;gap:12px;width:100%;max-width:280px;color:var(--mudo);font-size:18px}
+.ad-recorte-zoom input{flex:1;accent-color:var(--v)}
+
+@media (max-width:900px){
+  .ad-conta-grade{grid-template-columns:1fr}
+  .ad-conta-grade>.ad-bloco:nth-child(2){grid-row:auto}
+}
+@media (max-width:700px){
+  .ad-perfil-corpo{padding:0 18px 20px;gap:14px;align-items:flex-start;flex-direction:column}
+  .ad-avatar-xl{width:96px;height:96px;font-size:38px}
+  .ad-perfil-capa{height:96px}
+  .ad-perfil-acoes{width:100%}
+  .ad-perfil-acoes .ad-bt{flex:1}
+}
+
+/* janelas: camada própria por cima de tudo, sempre centralizadas */
+.ad-camada{position:fixed;inset:0;z-index:100;min-height:0;background:none;pointer-events:none}
+.ad-camada .ad-fundo{pointer-events:auto;overflow-y:auto;align-items:center;padding:24px 16px}
+.ad-camada .ad-modal{margin:auto;max-height:none}
+.ad-conteudo{animation-name:adEntraSo}
+@keyframes adEntraSo{from{opacity:0}to{opacity:1}}
+.ad-perfil-corpo{align-items:flex-start}
+.ad-perfil-txt,.ad-perfil-acoes{margin-top:70px}
+@media (max-width:700px){ .ad-perfil-txt,.ad-perfil-acoes{margin-top:0} }

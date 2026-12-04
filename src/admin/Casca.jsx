@@ -7,6 +7,7 @@ import Usuarios from './Usuarios.jsx'
 import MinhaConta from './MinhaConta.jsx'
 import Avisos from './Avisos.jsx'
 import Simbolo from './Simbolo.jsx'
+import Avatar from './Avatar.jsx'
 import { AoVivoProvider, useAoVivo } from './AoVivo.jsx'
 
 /* Moldura do painel: menu lateral (embaixo no celular) com só as partes que a função da pessoa permite.
@@ -71,7 +72,7 @@ export default function Casca({ acesso, onAtualizar }) {
   return (
     <AoVivoProvider permissoes={acesso.permissoes} onPedido={contarNovos}>
     <div className={'ad ad-casca' + (recolhido ? ' recolhido' : '')}>
-      <Lateral partes={partes} parte={parte} ir={ir} novos={novos} nome={primeiroNome} funcao={acesso.funcao} recolhido={recolhido} onAlternar={alternarMenu} />
+      <Lateral partes={partes} parte={parte} ir={ir} novos={novos} nome={primeiroNome} foto={acesso.foto_url} funcao={acesso.funcao} recolhido={recolhido} onAlternar={alternarMenu} />
 
       <div className="ad-conteudo" key={parte}>
         {parte === 'visao' && <VisaoGeral nome={primeiroNome} acesso={acesso} onVerPedidos={() => ir('pedidos')} />}
@@ -88,7 +89,7 @@ export default function Casca({ acesso, onAtualizar }) {
 
 /* Menu: lateral no computador; no celular vira um dock de vidro flutuante.
    Uma "lente" desliza até o item escolhido (mede o botão e anima posição e tamanho). */
-function Lateral({ partes, parte, ir, novos, nome, funcao, recolhido, onAlternar }) {
+function Lateral({ partes, parte, ir, novos, nome, foto, funcao, recolhido, onAlternar }) {
   const aoVivo = useAoVivo()
   const online = aoVivo?.online?.length || 0
   const menu = useRef(null)
@@ -141,10 +142,10 @@ function Lateral({ partes, parte, ir, novos, nome, funcao, recolhido, onAlternar
         ))}
       </nav>
       <div className="ad-lateral-pe">
-        <div className="ad-eu">
-          <span className="ad-avatar" aria-hidden="true">{nome.charAt(0).toUpperCase()}</span>
+        <button className="ad-eu" onClick={() => ir('conta')} title="Minha conta">
+          <Avatar nome={nome} foto={foto} />
           <span className="ad-some"><b>{nome}</b><small>{funcao}</small></span>
-        </div>
+        </button>
         <div className="ad-lateral-acoes">
           <a className="ad-lateral-link" href="/" target="_blank" rel="noopener">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 import { avisar } from './avisos.js'
+import Janela from './Janela.jsx'
+import Avatar from './Avatar.jsx'
 
 /* Usuários da equipe e funções (o que cada função pode fazer). Só para quem pode gerenciar usuários. */
 export const PERMISSOES = [
@@ -100,7 +102,7 @@ export default function Usuarios() {
           return (
             <li key={m.user_id} className={'ad-membro-card' + (m.ativo ? '' : ' off')} style={{ '--i': k }}>
               <div className="ad-membro-topo">
-                <span className="ad-avatar ad-avatar-g" aria-hidden="true">{(m.nome || m.email).charAt(0).toUpperCase()}</span>
+                <Avatar nome={m.nome || m.email} foto={m.foto_url} grande />
                 <div className="ad-membro-txt">
                   <strong>{m.nome || m.email}{m.user_id === eu && <em className="ad-voce">você</em>}</strong>
                   <span className="ad-mudo">{m.email}</span>
@@ -170,8 +172,8 @@ function NovaPessoa({ funcoes, onFechar, onCriar, ocupado }) {
   const muda = (k) => (e) => setD({ ...d, [k]: e.target.value })
   const escolhida = funcoes.find((f) => f.id === d.funcao_id)
   return (
-    <div className="ad-fundo" onClick={onFechar}>
-      <form className="ad-cartao ad-modal" onClick={(e) => e.stopPropagation()} onSubmit={(e) => { e.preventDefault(); onCriar(d) }}>
+    <Janela onFechar={onFechar}>
+      <form className="ad-cartao ad-modal" onSubmit={(e) => { e.preventDefault(); onCriar(d) }}>
         <h2>Adicionar pessoa</h2>
         <label className="ad-campo"><span>Nome</span><input value={d.nome} onChange={muda('nome')} autoFocus required /></label>
         <label className="ad-campo"><span>E-mail</span><input type="email" value={d.email} onChange={muda('email')} required /></label>
@@ -188,7 +190,7 @@ function NovaPessoa({ funcoes, onFechar, onCriar, ocupado }) {
           <button className="ad-bt ad-bt-cheio" disabled={ocupado}>{ocupado ? 'Criando…' : 'Adicionar'}</button>
         </div>
       </form>
-    </div>
+    </Janela>
   )
 }
 
@@ -198,7 +200,7 @@ function MostrarSenha({ email, senha, onFechar }) {
     try { await navigator.clipboard.writeText(texto); avisar('Copiado. Agora é só colar no WhatsApp da pessoa.') } catch { avisar('Não deu para copiar. Selecione o texto e copie.', 'erro') }
   }
   return (
-    <div className="ad-fundo">
+    <Janela>
       <div className="ad-cartao ad-modal">
         <h2>Senha provisória criada</h2>
         <p className="ad-mudo">Mande estes dados para a pessoa. A senha aparece só agora: depois de fechar, não dá para ver de novo.</p>
@@ -208,7 +210,7 @@ function MostrarSenha({ email, senha, onFechar }) {
           <button className="ad-bt ad-bt-leve" onClick={onFechar}>Fechar</button>
         </div>
       </div>
-    </div>
+    </Janela>
   )
 }
 
