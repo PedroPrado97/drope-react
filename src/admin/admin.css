@@ -873,3 +873,17 @@ button.ad-eu:focus-visible{outline:2px solid var(--v);outline-offset:2px}
 .ad-perfil-corpo{align-items:flex-start}
 .ad-perfil-txt,.ad-perfil-acoes{margin-top:70px}
 @media (max-width:700px){ .ad-perfil-txt,.ad-perfil-acoes{margin-top:0} }
+/* cartões de pessoas e funções nunca passam da largura da tela */
+.ad-grade-membros,.ad-grade-funcoes,.ad-grade-proj{grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr))}
+.ad-grade-funcoes{grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr))}
+.ad-membro-card,.ad-funcao,.ad-membro-topo{min-width:0}
+.ad-membro-txt strong{flex-wrap:wrap;overflow-wrap:anywhere}
+@media (max-width:700px){
+  .ad-grade-membros,.ad-grade-funcoes{grid-template-columns:minmax(0,1fr)}
+  .ad-grade-proj{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ad-membro-topo{flex-wrap:wrap}
+  .ad-membro-topo .ad-papel{order:3;margin-left:56px}
+  .ad-resumo-equipe span{font-size:13px;padding:6px 12px}
+}
+@media (max-width:420px){ .ad-grade-proj{grid-template-columns:minmax(0,1fr)} }
+@media (max-width:420px){ .ad .ad-bt{white-space:normal;text-align:center;max-width:100%} }
