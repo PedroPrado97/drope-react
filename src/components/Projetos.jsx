@@ -14,7 +14,7 @@ function Slide({ projeto, i }) {
       </div>
       <div className="vt-shade" aria-hidden="true" />
       <div className="vt-copy">
-        <p className="vt-type">{t(projeto.tipo)}</p>
+        <p className="vt-type">{t(projeto.tipo) !== projeto.tipo ? t(projeto.tipo) : projeto.tipo.split(' · ').map((x) => t(x)).join(' · ')}</p>
         <h3 className="vt-name">{projeto.nome}</h3>
         <a className="vt-btn" href={projeto.href} aria-label={projeto.ariaCase}>
           <span>{t('Ver case')}</span>
