@@ -45,6 +45,17 @@ function juntarOrigens(lista) {
   return [...mapa.values()].sort((a, b) => b.n - a.n)
 }
 
+/* tela estreita (celular) */
+function useEstreito() {
+  const q = '(max-width: 700px)'
+  const [e, setE] = useState(() => window.matchMedia(q).matches)
+  useEffect(() => {
+    const m = window.matchMedia(q); const f = () => setE(m.matches)
+    m.addEventListener('change', f); return () => m.removeEventListener('change', f)
+  }, [])
+  return e
+}
+
 function haQuanto(iso) {
   const s = Math.max(0, (Date.now() - new Date(iso)) / 1000)
   if (s < 45) return 'agora'
@@ -179,6 +190,9 @@ export default function VisaoGeral({ onVerPedidos, nome, acesso }) {
 
 /* ---------- Ao vivo ---------- */
 function AoVivoBloco({ aoVivo, nomePagina, nomeCase, onVerPedidos }) {
+  const estreito = useEstreito()
+  const [todos, setTodos] = useState(false)
+  const limite = estreito && !todos ? 4 : 14
   const online = aoVivo?.online || []
   const atividades = aoVivo?.atividades || []
   const daEquipe = online.filter((p) => p.equipe).length
@@ -225,8 +239,11 @@ function AoVivoBloco({ aoVivo, nomePagina, nomeCase, onVerPedidos }) {
           <p className="ad-mudo">Nada nas últimas 24 horas. Visitas, cliques e pedidos aparecem aqui assim que acontecem.</p>
         ) : (
           <ol className="ad-feed">
-            {atividades.slice(0, 14).map((a) => <ItemFeed key={a.id} a={a} nomePagina={nomePagina} nomeCase={nomeCase} onVerPedidos={onVerPedidos} />)}
+            {atividades.slice(0, limite).map((a) => <ItemFeed key={a.id} a={a} nomePagina={nomePagina} nomeCase={nomeCase} onVerPedidos={onVerPedidos} />)}
           </ol>
+        )}
+        {estreito && atividades.length > 4 && (
+          <button className="ad-feed-mais" onClick={() => setTodos((v) => !v)}>{todos ? 'Mostrar menos' : `Ver mais atividade (${Math.min(atividades.length, 14) - 4})`}</button>
         )}
       </div>
     </section>
@@ -265,8 +282,8 @@ function Numero({ titulo, valor, antes, dias, dica }) {
   let comparacao = null
   if (valor !== undefined && antes !== undefined) {
     const dif = valor - antes
-    comparacao = dif === 0 ? <span className="ad-var igual">igual aos {dias} dias anteriores</span>
-      : <span className={'ad-var ' + (dif > 0 ? 'sobe' : 'desce')}>{dif > 0 ? '▲' : '▼'} {fmt(Math.abs(dif))} a {dif > 0 ? 'mais' : 'menos'} que nos {dias} dias anteriores</span>
+    comparacao = dif === 0 ? <span className="ad-var igual"><span className="ad-var-longo">igual aos {dias} dias anteriores</span><span className="ad-var-curto">= antes</span></span>
+      : <span className={'ad-var ' + (dif > 0 ? 'sobe' : 'desce')}>{dif > 0 ? '▲' : '▼'} {fmt(Math.abs(dif))}<span className="ad-var-longo"> a {dif > 0 ? 'mais' : 'menos'} que nos {dias} dias anteriores</span><span className="ad-var-curto"> vs. antes</span></span>
   }
   return (
     <div className="ad-numero">
@@ -340,6 +357,7 @@ function Ranking({ titulo, itens, unidade, vazio }) {
 /* Barras verticais, uma por dia, com dica ao passar o mouse/dedo */
 function GraficoDias({ dados }) {
   const [foco, setFoco] = useState(null)
+  const estreito = useEstreito()
   const lista = dados || []
   const total = lista.reduce((s, d) => s + d.visitantes, 0)
   if (!total) {
@@ -350,15 +368,15 @@ function GraficoDias({ dados }) {
       </div>
     )
   }
-  const W = 1000, H = 220, topo = 16, base = 28, esq = 36
+  const W = estreito ? 400 : 1000, H = estreito ? 200 : 220, topo = 16, base = 28, esq = estreito ? 26 : 36
   const max = Math.max(...lista.map((d) => d.visitantes))
   const passo = Math.max(1, Math.ceil(max / 4))
   const teto = passo * 4
   const larg = (W - esq) / lista.length
-  const barra = Math.max(2, Math.min(28, larg - 3))
+  const barra = Math.max(2, Math.min(28, larg - (estreito ? 1.5 : 3)))
   const y = (v) => topo + (H - topo - base) * (1 - v / teto)
   const rotulo = (iso) => { const [, m, d] = iso.split('-'); return `${d}/${m}` }
-  const cadaQuantos = Math.ceil(lista.length / 8)
+  const cadaQuantos = Math.ceil(lista.length / (estreito ? 4 : 8))
   const d = foco !== null ? lista[foco] : null
 
   return (

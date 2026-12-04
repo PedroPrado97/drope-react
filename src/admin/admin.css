@@ -1046,3 +1046,50 @@ button.ad-eu:focus-visible{outline:2px solid var(--v);outline-offset:2px}
 .ad-modulos-origem{font-size:12px;color:var(--mudo);padding-left:52px}
 .ad-modulos-lista li.mexido .ad-modulos-origem{color:var(--aviso);font-weight:600}
 .ad-aovivo-equipe{font-size:13px;font-weight:600;color:var(--mudo);padding:3px 10px;border-radius:999px;border:1px solid var(--borda2)}
+
+/* =================== VISÃO GERAL NO CELULAR =================== */
+.ad-var-curto{display:none}
+.ad-feed-mais{align-self:flex-start;background:none;border:1px solid var(--borda2);border-radius:999px;color:var(--v);font:inherit;font-size:14px;font-weight:600;padding:8px 14px;cursor:pointer}
+@media (max-width:700px){
+  .ad-visao{padding-top:22px}
+  .ad-visao-topo{margin-bottom:16px;gap:14px}
+  .ad-visao-topo h1{font-size:30px}
+  .ad-data{font-size:13px}
+  .ad-segmento button{padding:7px 10px;font-size:13px}
+  .ad-alerta{padding:12px 14px;font-size:15px;gap:10px;margin-bottom:14px}
+  .ad-alerta-acao{margin-left:0}
+  /* ao vivo */
+  .ad-aovivo{margin-bottom:14px}
+  .ad-aovivo-agora,.ad-aovivo-feed{padding:16px}
+  .ad-aovivo-feed{min-height:0}
+  .ad-aovivo-num{font-size:15px;gap:8px}
+  .ad-aovivo-num strong{font-size:40px}
+  .ad-online li{font-size:13.5px}
+  .ad-online small{font-size:12px}
+  .ad-aovivo-pe{font-size:13px}
+  .ad-feed{max-height:none}
+  .ad-feed-item{font-size:13.5px;padding:8px 0;grid-template-columns:10px 1fr auto;gap:8px}
+  .ad-feed-item time{font-size:11.5px}
+  /* números 2x2 compactos */
+  .ad-kpis{gap:10px;margin-bottom:14px}
+  .ad-numero{padding:14px;gap:3px;border-radius:16px}
+  .ad-numero-titulo{font-size:13px}
+  .ad-numero strong{font-size:30px}
+  .ad-numero>.ad-mudo{display:none}
+  .ad-var{font-size:12px}
+  .ad-var-longo{display:none}
+  .ad-var-curto{display:inline;font-weight:500;opacity:.85}
+  /* blocos */
+  .ad-visao-grade{gap:12px}
+  .ad-visao .ad-bloco,.ad-visao section.ad-bloco{padding:16px;gap:12px;border-radius:16px}
+  .ad-visao .ad-bloco h2{font-size:17px}
+  .ad-visao .ad-bloco-cab .ad-mudo{font-size:12px}
+  .ad-g-eixo{font-size:11px}
+  .ad-origens{gap:10px}
+  .ad-origens li{grid-template-columns:26px 1fr auto;column-gap:10px}
+  .ad-sinal{width:26px;height:26px;border-radius:8px;font-size:10px}
+  .ad-origem-nome,.ad-rank-linha{font-size:14px}
+  .ad-ranking ol,.ad-funil{gap:11px}
+  .ad-disp ul{font-size:14px}
+  .ad-visao .ad-nota{font-size:12px;line-height:1.5}
+}
