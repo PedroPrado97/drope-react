@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 import Painel from './Painel.jsx'
 import VisaoGeral from './VisaoGeral.jsx'
@@ -7,7 +7,7 @@ import Usuarios from './Usuarios.jsx'
 import MinhaConta from './MinhaConta.jsx'
 import Avisos from './Avisos.jsx'
 import Simbolo from './Simbolo.jsx'
-import { AoVivoProvider } from './AoVivo.jsx'
+import { AoVivoProvider, useAoVivo } from './AoVivo.jsx'
 
 /* Moldura do painel: menu lateral (embaixo no celular) com só as partes que a função da pessoa permite.
    A parte aberta fica no endereço (/admin#pedidos). Sem uso por 30 minutos, sai sozinho. */
@@ -69,29 +69,7 @@ export default function Casca({ acesso, onAtualizar }) {
   return (
     <AoVivoProvider permissoes={acesso.permissoes} onPedido={contarNovos}>
     <div className="ad ad-casca">
-      <aside className="ad-lateral">
-        <a href="/admin" className="ad-lateral-marca" aria-label="Painel Drope Studio">
-          <Simbolo className="ad-lateral-simbolo" />
-          <span>Drope<br />Studio</span>
-        </a>
-        <nav className="ad-menu" aria-label="Partes do painel">
-          {partes.map((p) => (
-            <button key={p.id} className={'ad-menu-item' + (parte === p.id ? ' on' : '')} aria-current={parte === p.id ? 'page' : undefined} onClick={() => ir(p.id)}>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d={p.icone} /></svg>
-              <span>{p.txt}</span>
-              {p.id === 'pedidos' && novos > 0 && <span className="ad-contador" aria-label={`${novos} novos`}>{novos}</span>}
-            </button>
-          ))}
-        </nav>
-        <div className="ad-lateral-pe">
-          <div className="ad-eu">
-            <span className="ad-avatar" aria-hidden="true">{primeiroNome.charAt(0).toUpperCase()}</span>
-            <span><b>{primeiroNome}</b><small>{acesso.funcao}</small></span>
-          </div>
-          <a className="ad-lateral-link" href="/" target="_blank" rel="noopener">Ver site ↗</a>
-          <button className="ad-lateral-link" onClick={() => supabase.auth.signOut()}>Sair</button>
-        </div>
-      </aside>
+      <Lateral partes={partes} parte={parte} ir={ir} novos={novos} nome={primeiroNome} funcao={acesso.funcao} />
 
       <div className="ad-conteudo" key={parte}>
         {parte === 'visao' && <VisaoGeral nome={primeiroNome} acesso={acesso} onVerPedidos={() => ir('pedidos')} />}
@@ -103,5 +81,73 @@ export default function Casca({ acesso, onAtualizar }) {
       <Avisos />
     </div>
     </AoVivoProvider>
+  )
+}
+
+/* Menu: lateral no computador; no celular vira um dock de vidro flutuante.
+   Uma "lente" desliza até o item escolhido (mede o botão e anima posição e tamanho). */
+function Lateral({ partes, parte, ir, novos, nome, funcao }) {
+  const aoVivo = useAoVivo()
+  const online = aoVivo?.online?.length || 0
+  const menu = useRef(null)
+  const [lente, setLente] = useState(null)
+
+  useLayoutEffect(() => {
+    const medir = () => {
+      const bt = menu.current?.querySelector(`[data-parte="${parte}"]`)
+      if (!bt) return
+      setLente({ x: bt.offsetLeft, y: bt.offsetTop, w: bt.offsetWidth, h: bt.offsetHeight })
+    }
+    medir()
+    const ro = new ResizeObserver(medir)
+    if (menu.current) ro.observe(menu.current)
+    window.addEventListener('resize', medir)
+    return () => { ro.disconnect(); window.removeEventListener('resize', medir) }
+  }, [parte, partes.length])
+
+  return (
+    <aside className="ad-lateral">
+      <a href="/admin" className="ad-lateral-marca" aria-label="Painel Drope Studio">
+        <Simbolo className="ad-lateral-simbolo" />
+        <span>Drope<br />Studio</span>
+      </a>
+      <nav className="ad-menu" aria-label="Partes do painel" ref={menu}>
+        {lente && (
+          <span className="ad-lente" aria-hidden="true"
+            style={{ transform: `translate(${lente.x}px, ${lente.y}px)`, width: lente.w, height: lente.h }} />
+        )}
+        {partes.map((p, i) => (
+          <button key={p.id} data-parte={p.id} style={{ '--i': i }}
+            className={'ad-menu-item' + (parte === p.id ? ' on' : '')} aria-current={parte === p.id ? 'page' : undefined} onClick={() => ir(p.id)}>
+            <span className="ad-menu-icone">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d={p.icone} /></svg>
+              {p.id === 'pedidos' && novos > 0 && <span className="ad-contador" aria-label={`${novos} novos`}>{novos}</span>}
+            </span>
+            <span className="ad-menu-txt">{p.txt}</span>
+            {p.id === 'visao' && online > 0 && (
+              <span className="ad-menu-vivo" title={`${online} ${online === 1 ? 'pessoa' : 'pessoas'} no site agora`}>
+                <span className="ad-pulso" aria-hidden="true" />{online}
+              </span>
+            )}
+          </button>
+        ))}
+      </nav>
+      <div className="ad-lateral-pe">
+        <div className="ad-eu">
+          <span className="ad-avatar" aria-hidden="true">{nome.charAt(0).toUpperCase()}</span>
+          <span><b>{nome}</b><small>{funcao}</small></span>
+        </div>
+        <div className="ad-lateral-acoes">
+          <a className="ad-lateral-link" href="/" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>
+            Ver site
+          </a>
+          <button className="ad-lateral-link" onClick={() => supabase.auth.signOut()}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10" /></svg>
+            Sair
+          </button>
+        </div>
+      </div>
+    </aside>
   )
 }

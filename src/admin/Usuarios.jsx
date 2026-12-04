@@ -67,61 +67,90 @@ export default function Usuarios() {
 
   const nomeFuncao = (id) => funcoes.find((f) => f.id === id)?.nome || '—'
 
+  const comDuas = (membros || []).filter((m) => m.duas_etapas).length
+  const provisorias = (membros || []).filter((m) => m.trocar_senha).length
+
   return (
-    <main className="ad-wrap ad-pagina">
+    <main className="ad-wrap ad-pagina ad-usuarios">
       <div className="ad-titulo">
         <div>
           <h1>Usuários</h1>
-          <p className="ad-mudo">Quem pode entrar no painel e o que cada pessoa pode fazer. Cada pessoa recebe uma <b>função</b>, e a função define o acesso.</p>
+          <p className="ad-mudo">Quem entra no painel e o que cada pessoa pode fazer. Cada pessoa tem uma <b>função</b>, e a função define o acesso.</p>
         </div>
-        <button className="ad-bt ad-bt-cheio" onClick={() => setCriando(true)}>Adicionar pessoa</button>
+        <button className="ad-bt ad-bt-cheio" onClick={() => setCriando(true)}>
+          <svg className="ad-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+          Adicionar pessoa
+        </button>
       </div>
 
-      {!membros && <div className="ad-esqueleto" style={{ height: 180 }} />}
-      <ul className="ad-membros">
-        {(membros || []).map((m) => (
-          <li key={m.user_id} className={'ad-membro' + (m.ativo ? '' : ' ad-membro-off')}>
-            <span className="ad-avatar ad-avatar-g" aria-hidden="true">{(m.nome || m.email).charAt(0).toUpperCase()}</span>
-            <div className="ad-membro-txt">
-              <strong>{m.nome || m.email}{m.user_id === eu && <em className="ad-voce">você</em>}</strong>
-              <span className="ad-mudo">{m.email}</span>
-              <span className="ad-membro-selos">
-                <span className="ad-selo">{quando(m.ultimo_acesso)}</span>
-                {m.duas_etapas ? <span className="ad-selo ad-selo-on">Duas etapas ligada</span> : <span className="ad-selo">Sem duas etapas</span>}
-                {m.trocar_senha && <span className="ad-selo ad-selo-aviso">Senha provisória</span>}
-                {!m.ativo && <span className="ad-selo ad-selo-aviso">Bloqueado</span>}
-              </span>
-            </div>
-            <label className="ad-membro-funcao">
-              <span className="ad-so-leitor">Função</span>
-              <select className="ad-select" value={m.funcao_id} disabled={ocupado === m.user_id}
-                onChange={(e) => acao({ acao: 'atualizar', user_id: m.user_id, funcao_id: e.target.value }, `${m.nome || m.email} agora é ${nomeFuncao(e.target.value)}.`)}>
-                {funcoes.map((f) => <option key={f.id} value={f.id}>{f.nome}</option>)}
-              </select>
-            </label>
-            {m.user_id !== eu && (
-              <details className="ad-mais">
-                <summary className="ad-bt ad-bt-leve">Mais</summary>
-                <div className="ad-mais-menu">
-                  <button onClick={() => acao({ acao: 'nova_senha', user_id: m.user_id })}>Gerar nova senha provisória</button>
-                  {m.duas_etapas && (
-                    <button onClick={() => window.confirm(`Desligar as duas etapas de ${m.nome || m.email}? Use se a pessoa perdeu o celular.`) &&
-                      acao({ acao: 'zerar_duas_etapas', user_id: m.user_id }, 'Verificação em duas etapas desligada para essa pessoa.')}>
-                      Desligar duas etapas (perdeu o celular)
-                    </button>
-                  )}
-                  <button onClick={() => acao({ acao: 'atualizar', user_id: m.user_id, ativo: !m.ativo }, m.ativo ? 'Acesso bloqueado.' : 'Acesso liberado.')}>
-                    {m.ativo ? 'Bloquear acesso' : 'Liberar acesso'}
-                  </button>
-                  <button className="ad-perigo-txt" onClick={() => window.confirm(`Remover ${m.nome || m.email} da equipe? Não dá para desfazer.`) &&
-                    acao({ acao: 'remover', user_id: m.user_id }, 'Pessoa removida da equipe.')}>
-                    Remover da equipe
-                  </button>
+      {membros && (
+        <div className="ad-resumo-equipe">
+          <span><b>{membros.length}</b> {membros.length === 1 ? 'pessoa na equipe' : 'pessoas na equipe'}</span>
+          <span className={comDuas === membros.length ? 'ok' : 'aviso'}>
+            <b>{comDuas}</b> com verificação em duas etapas
+          </span>
+          {provisorias > 0 && <span className="aviso"><b>{provisorias}</b> ainda com senha provisória</span>}
+        </div>
+      )}
+
+      {!membros && <div className="ad-grade-membros">{[0, 1].map((k) => <div key={k} className="ad-esqueleto" style={{ height: 190 }} />)}</div>}
+      <ul className="ad-grade-membros">
+        {(membros || []).map((m, k) => {
+          const funcao = funcoes.find((f) => f.id === m.funcao_id)
+          return (
+            <li key={m.user_id} className={'ad-membro-card' + (m.ativo ? '' : ' off')} style={{ '--i': k }}>
+              <div className="ad-membro-topo">
+                <span className="ad-avatar ad-avatar-g" aria-hidden="true">{(m.nome || m.email).charAt(0).toUpperCase()}</span>
+                <div className="ad-membro-txt">
+                  <strong>{m.nome || m.email}{m.user_id === eu && <em className="ad-voce">você</em>}</strong>
+                  <span className="ad-mudo">{m.email}</span>
                 </div>
-              </details>
-            )}
-          </li>
-        ))}
+                <span className={'ad-papel ad-papel-' + (funcao?.nome || '').toLowerCase().normalize('NFD').replace(/[^a-z]/g, '')}>{funcao?.nome || '—'}</span>
+              </div>
+              <ul className="ad-membro-info">
+                <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>{quando(m.ultimo_acesso)}</li>
+                <li className={m.duas_etapas ? 'ok' : 'aviso'}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" />{m.duas_etapas && <path d="M8.5 12l2.5 2.5 4.5-5" />}</svg>
+                  {m.duas_etapas ? 'Duas etapas ligada' : 'Sem duas etapas'}
+                </li>
+                {m.trocar_senha && <li className="aviso"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>Senha provisória</li>}
+                {!m.ativo && <li className="perigo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M6 6l12 12" /></svg>Acesso bloqueado</li>}
+              </ul>
+              <div className="ad-membro-acoes">
+                <label className="ad-membro-funcao">
+                  <span className="ad-so-leitor">Função de {m.nome || m.email}</span>
+                  <select className="ad-select" value={m.funcao_id} disabled={ocupado === m.user_id}
+                    onChange={(e) => acao({ acao: 'atualizar', user_id: m.user_id, funcao_id: e.target.value }, `${m.nome || m.email} agora é ${nomeFuncao(e.target.value)}.`)}>
+                    {funcoes.map((f) => <option key={f.id} value={f.id}>{f.nome}</option>)}
+                  </select>
+                </label>
+                {m.user_id !== eu && (
+                  <details className="ad-mais">
+                    <summary className="ad-bt ad-bt-leve" aria-label={`Mais opções para ${m.nome || m.email}`}>
+                      <svg className="ad-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5" /><circle cx="12" cy="12" r="1.5" /><circle cx="19" cy="12" r="1.5" /></svg>
+                    </summary>
+                    <div className="ad-mais-menu">
+                      <button onClick={() => acao({ acao: 'nova_senha', user_id: m.user_id })}>Gerar nova senha provisória</button>
+                      {m.duas_etapas && (
+                        <button onClick={() => window.confirm(`Desligar as duas etapas de ${m.nome || m.email}? Use se a pessoa perdeu o celular.`) &&
+                          acao({ acao: 'zerar_duas_etapas', user_id: m.user_id }, 'Verificação em duas etapas desligada para essa pessoa.')}>
+                          Desligar duas etapas (perdeu o celular)
+                        </button>
+                      )}
+                      <button onClick={() => acao({ acao: 'atualizar', user_id: m.user_id, ativo: !m.ativo }, m.ativo ? 'Acesso bloqueado.' : 'Acesso liberado.')}>
+                        {m.ativo ? 'Bloquear acesso' : 'Liberar acesso'}
+                      </button>
+                      <button className="ad-perigo-txt" onClick={() => window.confirm(`Remover ${m.nome || m.email} da equipe? Não dá para desfazer.`) &&
+                        acao({ acao: 'remover', user_id: m.user_id }, 'Pessoa removida da equipe.')}>
+                        Remover da equipe
+                      </button>
+                    </div>
+                  </details>
+                )}
+              </div>
+            </li>
+          )
+        })}
       </ul>
 
       <Funcoes funcoes={funcoes} membros={membros || []} onMudou={carregar} />
@@ -212,38 +241,45 @@ function Funcoes({ funcoes, membros, onMudou }) {
   }
 
   return (
-    <section className="ad-bloco ad-funcoes">
-      <h2>Funções e acessos</h2>
-      <p className="ad-mudo">Marque o que cada função pode fazer. A mudança vale na hora para todas as pessoas daquela função. O Administrador sempre tem acesso total.</p>
-      <div className="ad-tabela-rolagem">
-        <table className="ad-tabela">
-          <thead>
-            <tr>
-              <th scope="col">Função</th>
-              {PERMISSOES.map((p) => <th key={p.id} scope="col" title={p.dica}>{p.txt}</th>)}
-              <th scope="col"><span className="ad-so-leitor">Ações</span></th>
-            </tr>
-          </thead>
-          <tbody>
-            {funcoes.map((f) => (
-              <tr key={f.id}>
-                <th scope="row">{f.nome}<small>{usam(f.id)} {usam(f.id) === 1 ? 'pessoa' : 'pessoas'}</small></th>
-                {PERMISSOES.map((p) => (
-                  <td key={p.id}>
-                    <input type="checkbox" className="ad-check" checked={f.permissoes.includes(p.id)} disabled={f.protegida}
-                      aria-label={`${f.nome}: ${p.txt}`} onChange={() => alternar(f, p.id)} />
-                  </td>
-                ))}
-                <td>{!f.protegida && <button className="ad-link ad-perigo-txt" onClick={() => apagar(f)}>Apagar</button>}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+    <section className="ad-funcoes">
+      <div className="ad-titulo ad-titulo-sec">
+        <div>
+          <h2>Funções e acessos</h2>
+          <p className="ad-mudo">Ligue o que cada função pode fazer. Vale na hora para todas as pessoas daquela função.</p>
+        </div>
       </div>
-      <form className="ad-linha" onSubmit={criar}>
-        <input className="ad-input-curto" value={nova} onChange={(e) => setNova(e.target.value)} placeholder="Nova função (ex.: Social media)" maxLength={40} />
-        <button className="ad-bt">Criar função</button>
-      </form>
+      <div className="ad-grade-funcoes">
+        {funcoes.map((f, k) => (
+          <article key={f.id} className={'ad-funcao' + (f.protegida ? ' trancada' : '')} style={{ '--i': k }}>
+            <header>
+              <div>
+                <h3>{f.nome}</h3>
+                <span className="ad-mudo">{usam(f.id)} {usam(f.id) === 1 ? 'pessoa' : 'pessoas'}{f.protegida ? ' · acesso total, não muda' : ''}</span>
+              </div>
+              {f.protegida
+                ? <svg className="ad-cadeado" viewBox="0 0 24 24" aria-label="Função protegida"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+                : <button className="ad-link ad-perigo-txt" onClick={() => apagar(f)}>Apagar</button>}
+            </header>
+            <ul>
+              {PERMISSOES.map((p) => (
+                <li key={p.id}>
+                  <label className="ad-chave ad-chave-peq">
+                    <input type="checkbox" checked={f.permissoes.includes(p.id)} disabled={f.protegida} onChange={() => alternar(f, p.id)} />
+                    <span className="ad-chave-bola" aria-hidden="true" />
+                    <span><b>{p.txt}</b><br /><span className="ad-mudo">{p.dica}</span></span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+          </article>
+        ))}
+        <form className="ad-funcao ad-funcao-nova" onSubmit={criar}>
+          <h3>Nova função</h3>
+          <p className="ad-mudo">Ex.: Social media, Estagiário, Atendimento.</p>
+          <input value={nova} onChange={(e) => setNova(e.target.value)} placeholder="Nome da função" maxLength={40} aria-label="Nome da nova função" />
+          <button className="ad-bt ad-bt-cheio">Criar função</button>
+        </form>
+      </div>
     </section>
   )
 }

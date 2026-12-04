@@ -33,6 +33,18 @@ const origemInfo = (o) => {
   const base = ORIGENS[k] || { nome: capital(o), sigla: (o || '?').charAt(0).toUpperCase() }
   return { ...base, nome: o && o.includes('-') && ORIGENS[k] ? `${base.nome} (${o.split('-').slice(1).join(' ')})` : base.nome, chave: ORIGENS[k] ? k : 'outro' }
 }
+/* "ig" e "instagram" (ou "fb" e "facebook") são a mesma origem: soma numa linha só */
+function juntarOrigens(lista) {
+  const mapa = new Map()
+  for (const o of lista) {
+    const info = origemInfo(o.nome)
+    const atual = mapa.get(info.nome)
+    if (atual) atual.n += o.n
+    else mapa.set(info.nome, { nome: info.chave === 'outro' ? o.nome : (o.nome.includes('-') ? o.nome : info.chave), n: o.n })
+  }
+  return [...mapa.values()].sort((a, b) => b.n - a.n)
+}
+
 function haQuanto(iso) {
   const s = Math.max(0, (Date.now() - new Date(iso)) / 1000)
   if (s < 45) return 'agora'
@@ -124,15 +136,15 @@ export default function VisaoGeral({ onVerPedidos, nome, acesso }) {
           {r && r.origens.length === 0 && <p className="ad-mudo">Ainda sem visitas no período.</p>}
           {r && r.origens.length > 0 && (
             <ol className="ad-origens">
-              {r.origens.map((o, k) => {
+              {juntarOrigens(r.origens).map((o, k, lista) => {
                 const info = origemInfo(o.nome)
-                const total = r.origens.reduce((s, x) => s + x.n, 0)
+                const total = lista.reduce((s, x) => s + x.n, 0)
                 return (
                   <li key={o.nome} title={info.dica}>
                     <SinalOrigem chave={info.chave} sigla={info.sigla} />
                     <span className="ad-origem-nome">{info.nome}</span>
                     <span className="ad-origem-num"><b>{fmt(o.n)}</b> <small>{Math.round((o.n / total) * 100)}%</small></span>
-                    <span className="ad-rank-trilho"><span className="ad-rank-barra" style={{ width: `${(o.n / r.origens[0].n) * 100}%`, '--i': k }} /></span>
+                    <span className="ad-rank-trilho"><span className="ad-rank-barra" style={{ width: `${(o.n / lista[0].n) * 100}%`, '--i': k }} /></span>
                   </li>
                 )
               })}
