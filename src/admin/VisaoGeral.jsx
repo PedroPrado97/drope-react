@@ -181,6 +181,7 @@ export default function VisaoGeral({ onVerPedidos, nome, acesso }) {
 function AoVivoBloco({ aoVivo, nomePagina, nomeCase, onVerPedidos }) {
   const online = aoVivo?.online || []
   const atividades = aoVivo?.atividades || []
+  const daEquipe = online.filter((p) => p.equipe).length
   const n = useContagem(online.length, 400)
   return (
     <section className="ad-aovivo" aria-label="O site ao vivo">
@@ -189,7 +190,9 @@ function AoVivoBloco({ aoVivo, nomePagina, nomeCase, onVerPedidos }) {
           <span className={'ad-pulso' + (aoVivo?.conectado ? '' : ' off')} aria-hidden="true" />
           {aoVivo?.conectado ? 'Ao vivo' : 'Conectando…'}
         </p>
-        <p className="ad-aovivo-num"><strong>{n}</strong> {online.length === 1 ? 'pessoa no site agora' : 'pessoas no site agora'}</p>
+        <p className="ad-aovivo-num"><strong>{n}</strong> {online.length === 1 ? 'pessoa no site agora' : 'pessoas no site agora'}
+          {daEquipe > 0 && <span className="ad-aovivo-equipe">{daEquipe === online.length ? (daEquipe === 1 ? 'é da equipe' : 'todas da equipe') : `${daEquipe} da equipe`}</span>}
+        </p>
         {online.length === 0 ? (
           <p className="ad-mudo">Ninguém no site neste momento. Quando alguém entrar, aparece aqui na hora.</p>
         ) : (
@@ -200,7 +203,7 @@ function AoVivoBloco({ aoVivo, nomePagina, nomeCase, onVerPedidos }) {
                 <li key={p.id}>
                   <SinalOrigem chave={info.chave} sigla={info.sigla} />
                   <span className="ad-online-txt">
-                    <span><b>{p.dispositivo === 'celular' ? 'Celular' : p.dispositivo === 'tablet' ? 'Tablet' : 'Computador'}</b> · veio {info.chave === 'direto' ? 'direto' : `do ${info.nome}`}</span>
+                    <span><b>{p.dispositivo === 'celular' ? 'Celular' : p.dispositivo === 'tablet' ? 'Tablet' : 'Computador'}</b> · {p.equipe ? <span className="ad-selo ad-selo-on">equipe</span> : <>veio {info.chave === 'direto' ? 'direto' : `do ${info.nome}`}</>}</span>
                     <small>vendo {nomePagina(p.pagina)}{p.desde ? ` · ${haQuanto(new Date(p.desde).toISOString()).replace('agora', 'chegou agora')}` : ''}</small>
                   </span>
                 </li>

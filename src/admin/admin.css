@@ -1026,3 +1026,23 @@ button.ad-eu:focus-visible{outline:2px solid var(--v);outline-offset:2px}
 }
 .ad-ed-mudou-curto{display:none}
 @media (max-width:700px){ .ad-ed-mudou-curto{display:inline} }
+
+/* =================== MÓDULOS =================== */
+.ad-membro-modulos{display:flex;flex-direction:column;gap:8px;width:100%;text-align:left;padding:12px;border-radius:12px;border:1px solid var(--borda);background:var(--fundo);
+  color:var(--txt);font:inherit;cursor:pointer;transition:border-color .2s,background .2s}
+.ad-membro-modulos:hover{border-color:var(--borda2);background:rgba(255,255,255,.02)}
+.ad-membro-modulos:focus-visible{outline:2px solid var(--v);outline-offset:2px}
+.ad-membro-modulos-cab{display:flex;align-items:center;gap:8px;font-size:14px}
+.ad-membro-modulos-editar{margin-left:auto;font-size:13px;font-weight:600;color:var(--v)}
+.ad-membro-modulos-lista{display:flex;flex-wrap:wrap;gap:5px}
+.ad-mod-chip{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:transparent;border:1px dashed var(--borda2);color:var(--mudo);text-decoration:line-through;text-decoration-color:rgba(143,166,154,.5)}
+.ad-mod-chip.on{background:rgba(109,194,73,.12);border:1px solid rgba(109,194,73,.35);color:var(--v);text-decoration:none}
+.ad-modulos-janela{max-width:560px;gap:18px}
+.ad-modulos-cab{display:flex;gap:14px;align-items:center}
+.ad-modulos-cab h2{margin:0 0 4px;font-size:20px}
+.ad-modulos-lista{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.ad-modulos-lista li{display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:12px;transition:background .2s}
+.ad-modulos-lista li.mexido{background:rgba(231,182,92,.07)}
+.ad-modulos-origem{font-size:12px;color:var(--mudo);padding-left:52px}
+.ad-modulos-lista li.mexido .ad-modulos-origem{color:var(--aviso);font-weight:600}
+.ad-aovivo-equipe{font-size:13px;font-weight:600;color:var(--mudo);padding:3px 10px;border-radius:999px;border:1px solid var(--borda2)}

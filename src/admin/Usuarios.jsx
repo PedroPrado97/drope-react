@@ -5,13 +5,22 @@ import Janela from './Janela.jsx'
 import Avatar from './Avatar.jsx'
 
 /* Usuários da equipe e funções (o que cada função pode fazer). Só para quem pode gerenciar usuários. */
+/* Módulos do painel (o que cada pessoa pode abrir e fazer) */
 export const PERMISSOES = [
-  { id: 'ver_visao', txt: 'Ver os números do site', dica: 'Visão geral: visitas, origem, cliques' },
-  { id: 'ver_pedidos', txt: 'Ver pedidos de orçamento', dica: 'Nome, WhatsApp e o que a pessoa escreveu' },
-  { id: 'editar_pedidos', txt: 'Atender pedidos', dica: 'Mudar situação, anotar e apagar' },
-  { id: 'editar_projetos', txt: 'Cadastrar e editar projetos', dica: 'Portfólio, vitrine e faixa de logos' },
-  { id: 'gerenciar_usuarios', txt: 'Gerenciar usuários', dica: 'Criar, bloquear e remover pessoas da equipe' },
+  { id: 'ver_visao', txt: 'Visão geral', curto: 'Visão geral', dica: 'Números do site: visitas, origem, cliques' },
+  { id: 'ver_pedidos', txt: 'Pedidos: ver', curto: 'Pedidos', dica: 'Nome, WhatsApp e o que a pessoa escreveu' },
+  { id: 'editar_pedidos', txt: 'Pedidos: atender', curto: 'Atender pedidos', dica: 'Mudar situação, anotar e apagar' },
+  { id: 'editar_projetos', txt: 'Projetos', curto: 'Projetos', dica: 'Portfólio, vitrine e faixa de logos' },
+  { id: 'gerenciar_usuarios', txt: 'Usuários', curto: 'Usuários', dica: 'Criar, bloquear e remover pessoas da equipe' },
 ]
+
+/* módulos que a pessoa tem de fato: os da função + ligados só para ela − desligados só para ela */
+export function modulosDe(m, funcao) {
+  if (!funcao) return []
+  if (funcao.protegida) return PERMISSOES.map((p) => p.id)
+  const extra = m.modulos_extra || [], bloq = m.modulos_bloqueados || []
+  return PERMISSOES.map((p) => p.id).filter((id) => (funcao.permissoes.includes(id) || extra.includes(id)) && !bloq.includes(id))
+}
 
 async function chamar(corpo) {
   const { data, error } = await supabase.functions.invoke('gerenciar-usuarios', { body: corpo })
@@ -39,6 +48,7 @@ export default function Usuarios() {
   const [criando, setCriando] = useState(false)
   const [senhaNova, setSenhaNova] = useState(null)   // { email, senha }
   const [ocupado, setOcupado] = useState('')
+  const [modulosDeQuem, setModulosDeQuem] = useState(null)
 
   const carregar = useCallback(async () => {
     const [{ data: f }, { data: u }] = await Promise.all([
@@ -118,6 +128,22 @@ export default function Usuarios() {
                 {m.trocar_senha && <li className="aviso"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>Senha provisória</li>}
                 {!m.ativo && <li className="perigo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M6 6l12 12" /></svg>Acesso bloqueado</li>}
               </ul>
+              {(() => {
+                const tem = modulosDe(m, funcao)
+                const personalizado = !funcao?.protegida && ((m.modulos_extra || []).length + (m.modulos_bloqueados || []).length) > 0
+                return (
+                  <button className="ad-membro-modulos" onClick={() => setModulosDeQuem(m)} aria-label={`Módulos de ${m.nome || m.email}`}>
+                    <span className="ad-membro-modulos-cab">
+                      <b>Módulos</b>
+                      {personalizado && <span className="ad-selo ad-selo-aviso">personalizado</span>}
+                      <span className="ad-membro-modulos-editar">Ajustar</span>
+                    </span>
+                    <span className="ad-membro-modulos-lista">
+                      {PERMISSOES.map((p) => <span key={p.id} className={'ad-mod-chip' + (tem.includes(p.id) ? ' on' : '')}>{p.curto}</span>)}
+                    </span>
+                  </button>
+                )
+              })()}
               <div className="ad-membro-acoes">
                 <label className="ad-membro-funcao">
                   <span className="ad-so-leitor">Função de {m.nome || m.email}</span>
@@ -163,6 +189,14 @@ export default function Usuarios() {
           ocupado={ocupado === 'novo'} />
       )}
       {senhaNova && <MostrarSenha {...senhaNova} onFechar={() => setSenhaNova(null)} />}
+      {modulosDeQuem && (
+        <ModulosPessoa m={modulosDeQuem} funcao={funcoes.find((f) => f.id === modulosDeQuem.funcao_id)} souEu={modulosDeQuem.user_id === eu}
+          onFechar={() => setModulosDeQuem(null)}
+          onSalvar={async (extra, bloqueados) => {
+            const ok = await acao({ acao: 'modulos', user_id: modulosDeQuem.user_id, extra, bloqueados }, `Módulos de ${modulosDeQuem.nome || modulosDeQuem.email} salvos.`)
+            if (ok) setModulosDeQuem(null)
+          }} />
+      )}
     </main>
   )
 }
@@ -214,6 +248,71 @@ function MostrarSenha({ email, senha, onFechar }) {
   )
 }
 
+/* Janela: ligar/desligar módulos só para uma pessoa */
+function ModulosPessoa({ m, funcao, souEu, onFechar, onSalvar }) {
+  const [extra, setExtra] = useState(m.modulos_extra || [])
+  const [bloq, setBloq] = useState(m.modulos_bloqueados || [])
+  const [salvando, setSalvando] = useState(false)
+  const daFuncao = (id) => funcao?.permissoes.includes(id)
+  const ligado = (id) => funcao?.protegida || ((daFuncao(id) || extra.includes(id)) && !bloq.includes(id))
+  const alternar = (id) => {
+    if (ligado(id)) {
+      setExtra((x) => x.filter((k) => k !== id))
+      if (daFuncao(id)) setBloq((b) => [...new Set([...b, id])])
+    } else {
+      setBloq((b) => b.filter((k) => k !== id))
+      if (!daFuncao(id)) setExtra((x) => [...new Set([...x, id])])
+    }
+  }
+  const origem = (id) => (extra.includes(id) ? 'Ligado só para esta pessoa' : bloq.includes(id) ? 'Desligado só para esta pessoa' : daFuncao(id) ? `Vem da função ${funcao.nome}` : `A função ${funcao?.nome} não tem`)
+  const mudou = extra.length + bloq.length > 0
+  return (
+    <Janela onFechar={salvando ? undefined : onFechar}>
+      <div className="ad-cartao ad-modal ad-modulos-janela">
+        <div className="ad-modulos-cab">
+          <Avatar nome={m.nome || m.email} foto={m.foto_url} grande />
+          <div>
+            <h2>Módulos de {m.nome || m.email}</h2>
+            <p className="ad-mudo">Função: <b>{funcao?.nome}</b>. Ligue ou desligue módulos só para esta pessoa, sem mudar a função.</p>
+          </div>
+        </div>
+        {funcao?.protegida ? (
+          <p className="ad-info">Administrador sempre tem todos os módulos. Para limitar esta pessoa, troque a função dela.</p>
+        ) : (
+          <ul className="ad-modulos-lista">
+            {PERMISSOES.map((p) => {
+              const travado = souEu && p.id === 'gerenciar_usuarios'
+              return (
+                <li key={p.id} className={(extra.includes(p.id) || bloq.includes(p.id)) ? 'mexido' : ''}>
+                  <label className="ad-chave ad-chave-peq">
+                    <input type="checkbox" checked={ligado(p.id)} disabled={travado} onChange={() => alternar(p.id)} />
+                    <span className="ad-chave-bola" aria-hidden="true" />
+                    <span><b>{p.txt}</b><br /><span className="ad-mudo">{p.dica}</span></span>
+                  </label>
+                  <span className="ad-modulos-origem">{travado ? 'Você não pode tirar de si mesmo' : origem(p.id)}</span>
+                </li>
+              )
+            })}
+          </ul>
+        )}
+        <div className="ad-linha">
+          {!funcao?.protegida && mudou && (
+            <button type="button" className="ad-link" onClick={() => { setExtra([]); setBloq([]) }}>Voltar ao padrão da função</button>
+          )}
+          <span className="ad-espaco" />
+          <button type="button" className="ad-bt ad-bt-leve" onClick={onFechar} disabled={salvando}>Cancelar</button>
+          {!funcao?.protegida && (
+            <button type="button" className="ad-bt ad-bt-cheio" disabled={salvando}
+              onClick={async () => { setSalvando(true); await onSalvar(extra, bloq); setSalvando(false) }}>
+              {salvando ? 'Salvando…' : 'Salvar módulos'}
+            </button>
+          )}
+        </div>
+      </div>
+    </Janela>
+  )
+}
+
 function Funcoes({ funcoes, membros, onMudou }) {
   const [nova, setNova] = useState('')
   const usam = (id) => membros.filter((m) => m.funcao_id === id).length
@@ -246,8 +345,8 @@ function Funcoes({ funcoes, membros, onMudou }) {
     <section className="ad-funcoes">
       <div className="ad-titulo ad-titulo-sec">
         <div>
-          <h2>Funções e acessos</h2>
-          <p className="ad-mudo">Ligue o que cada função pode fazer. Vale na hora para todas as pessoas daquela função.</p>
+          <h2>Módulos por função</h2>
+          <p className="ad-mudo">Ligue os módulos de cada função. Vale na hora para todas as pessoas dela (menos o que foi ajustado só para uma pessoa).</p>
         </div>
       </div>
       <div className="ad-grade-funcoes">

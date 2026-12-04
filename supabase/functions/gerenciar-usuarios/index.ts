@@ -114,6 +114,17 @@ Deno.serve(async (req) => {
       return resposta(req, { ok: true })
     }
 
+    if (acao === 'modulos') {
+      const VALIDOS = ['ver_visao', 'ver_pedidos', 'editar_pedidos', 'editar_projetos', 'gerenciar_usuarios']
+      const limpar = (v: unknown) => [...new Set((Array.isArray(v) ? v : []).map(String).filter((x) => VALIDOS.includes(x)))]
+      const extra = limpar(corpo.extra)
+      const bloqueados = limpar(corpo.bloqueados).filter((x) => !extra.includes(x))
+      if (souEu && bloqueados.includes('gerenciar_usuarios')) return resposta(req, { erro: 'Você não pode tirar de si mesmo o acesso a Usuários.' }, 400)
+      const { error } = await adm.from('membros').update({ modulos_extra: extra, modulos_bloqueados: bloqueados }).eq('user_id', userId)
+      if (error) return resposta(req, { erro: 'Não foi possível salvar os módulos.' }, 400)
+      return resposta(req, { ok: true })
+    }
+
     if (acao === 'nova_senha') {
       const senha = senhaProvisoria()
       const { error } = await adm.auth.admin.updateUserById(userId, { password: senha })

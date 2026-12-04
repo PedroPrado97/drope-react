@@ -91,7 +91,7 @@ export default function Casca({ acesso, onAtualizar }) {
    Uma "lente" desliza até o item escolhido (mede o botão e anima posição e tamanho). */
 function Lateral({ partes, parte, ir, novos, nome, foto, funcao, recolhido, onAlternar }) {
   const aoVivo = useAoVivo()
-  const online = aoVivo?.online?.length || 0
+  const online = (aoVivo?.online || []).filter((p) => !p.equipe).length
   const menu = useRef(null)
   const [lente, setLente] = useState(null)
 

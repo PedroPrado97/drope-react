@@ -117,6 +117,7 @@ function entrarAoVivo() {
       dispositivo: dispositivo(),
       desde: inicio,
       aba: document.visibilityState === 'visible',
+      equipe: ignorar(),
     })
     canal.subscribe((status) => { if (status === 'SUBSCRIBED') canal.track(estado()) })
     document.addEventListener('visibilitychange', () => canal.track(estado()))
@@ -128,7 +129,8 @@ export function iniciarRastreio() {
   if (iniciado) return
   iniciado = true
   enviar('visita')
-  if (!ignorar()) entrarAoVivo()
+  /* aparece ao vivo mesmo sendo da equipe (marcado como "equipe"), mas não entra nos números */
+  if (!location.pathname.startsWith('/admin')) entrarAoVivo()
   document.addEventListener('click', (e) => {
     const a = e.target.closest && e.target.closest('a[href]')
     if (!a) return
