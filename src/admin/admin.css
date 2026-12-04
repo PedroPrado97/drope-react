@@ -1158,3 +1158,63 @@ button.ad-eu:focus-visible{outline:2px solid var(--v);outline-offset:2px}
 }
 @media (max-width:360px){ .ad-ped-etapa-ponto{display:none} .ad-ped-etapa{font-size:11.5px} }
 @media (max-width:700px){ .ad-ped-etapa-ponto{display:none} .ad-ped-etapa{font-size:12.5px;padding:10px 2px} }
+
+/* =================== PROJETOS NO CELULAR =================== */
+.ad-selo-ico{display:none;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:700px){
+  .ad-projetos{padding-top:22px}
+  .ad-proj-titulo{flex-wrap:nowrap;align-items:center;margin-bottom:14px}
+  .ad-proj-titulo h1{font-size:30px}
+  .ad-proj-titulo p{display:none}
+  .ad-proj-titulo .ad-bt{min-height:42px;padding:8px 16px;font-size:14px}
+  .ad-barra-ferr{flex-wrap:nowrap;gap:8px;margin-bottom:10px}
+  .ad-barra-ferr .ad-busca-caixa{min-width:0}
+  .ad-barra-ferr .ad-busca-caixa input{padding-top:10px!important;padding-bottom:10px!important;font-size:15px}
+  .ad-barra-ferr .ad-segmento{flex-shrink:0}
+  .ad-barra-ferr .ad-segmento button{padding:7px 11px;font-size:13px}
+  .ad-projetos .ad-filtros{flex-wrap:nowrap;overflow-x:auto;margin:0 -18px 14px;padding:2px 18px 4px;scrollbar-width:none}
+  .ad-projetos .ad-filtros::-webkit-scrollbar{display:none}
+  .ad-projetos .ad-filtro{flex:0 0 auto;padding:7px 13px;font-size:13px}
+  .ad-nota-ordem{font-size:12px}
+  /* grade: 2 colunas compactas; tocar na foto abre a edição */
+  .ad-grade-proj{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px;padding-bottom:20px}
+  .ad-card-proj{border-radius:16px}
+  .ad-card-proj:hover{transform:none}
+  .ad-card-capa{aspect-ratio:1/1}
+  .ad-card-estado{left:8px;top:8px;font-size:10.5px;padding:3px 8px}
+  .ad-card-editar{display:none}
+  .ad-card-logo{width:30px;height:30px;left:8px;bottom:8px;border-radius:9px;padding:4px}
+  .ad-card-corpo{padding:9px 10px 10px;gap:2px}
+  .ad-card-tit strong{font-size:14px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ad-card-pos{font-size:11px}
+  .ad-card-corpo>.ad-mudo{font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ad-card-corpo .ad-selos{margin-top:7px;gap:5px;flex-wrap:nowrap}
+  .ad-card-pe{margin-top:8px}
+  .ad-card-pe>.ad-bt{display:none}
+  .ad-card-pe .ad-ordem{width:100%;justify-content:space-between}
+  .ad-card-pe .ad-ordem button{flex:1;height:30px}
+  /* botões No site / Vitrine / Faixa viram ícones */
+  .ad-projetos .ad-selo-bt{min-height:32px;padding:0;width:38px;justify-content:center;gap:0;position:relative;border-radius:10px}
+  .ad-projetos .ad-selo-txt,.ad-projetos .ad-selo-marca{display:none}
+  .ad-projetos .ad-selo-ico{display:block;width:17px;height:17px}
+  .ad-projetos .ad-selo-bt:not(.ad-selo-on){color:var(--mudo);border-style:dashed}
+  .ad-projetos .ad-selo-bt:not(.ad-selo-on)::after{content:"";position:absolute;width:22px;height:1.5px;background:currentColor;transform:rotate(-45deg);border-radius:2px}
+  .ad-proj-legenda{display:flex}
+  /* lista no celular */
+  .ad-projetos .ad-item{flex-wrap:nowrap;gap:10px;padding:10px}
+  .ad-projetos .ad-thumb{width:64px;height:64px;border-radius:12px}
+  .ad-projetos .ad-item-txt strong{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ad-projetos .ad-item-txt>.ad-mudo{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ad-projetos .ad-item-acoes{width:auto;flex-direction:column;gap:6px}
+  .ad-projetos .ad-item-acoes>.ad-bt{min-height:32px;padding:4px 12px;font-size:13px}
+  .ad-projetos .ad-item .ad-ordem{flex-direction:row}
+  .ad-projetos .ad-item .ad-ordem button{width:28px;height:26px}
+}
+.ad-proj-legenda{display:none;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mudo);margin:-6px 0 12px}
+.ad-proj-legenda span{display:inline-flex;align-items:center;gap:5px}
+.ad-proj-legenda svg{width:14px;height:14px;fill:none;stroke:var(--v);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:700px){
+  .ad-proj-legenda{display:flex}
+  .ad-proj-titulo .ad-bt{min-height:40px;padding:8px 14px}
+  .ad-card-pe .ad-ordem button{height:28px}
+}

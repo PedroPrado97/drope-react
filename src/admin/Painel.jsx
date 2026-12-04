@@ -82,14 +82,14 @@ export default function Painel() {
 
   return (
     <main className="ad-wrap ad-pagina ad-projetos">
-      <div className="ad-titulo">
+      <div className="ad-titulo ad-proj-titulo">
         <div>
           <h1>Projetos</h1>
           <p className="ad-mudo">O portfólio do site. Os botões de cada projeto ligam e desligam onde ele aparece; <b>Editar</b> abre tudo (textos, fotos e página do case).</p>
         </div>
         <button className="ad-bt ad-bt-cheio" onClick={() => setEditando({})}>
           <svg className="ad-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-          Novo projeto
+          <span className="ad-proj-novo-txt">Novo projeto</span>
         </button>
       </div>
 
@@ -113,6 +113,12 @@ export default function Painel() {
         ))}
       </div>
 
+      <p className="ad-proj-legenda" aria-hidden="true">
+        <span><svg viewBox="0 0 24 24"><path d={ICONES.publicado} /></svg>No site</span>
+        <span><svg viewBox="0 0 24 24"><path d={ICONES.na_vitrine} /></svg>Vitrine</span>
+        <span><svg viewBox="0 0 24 24"><path d={ICONES.na_faixa} /></svg>Faixa de logos</span>
+        <span>— toque no ícone para ligar ou desligar</span>
+      </p>
       {!projetos && !erro && <div className="ad-grade-proj">{[0, 1, 2, 3, 4, 5].map((k) => <div key={k} className="ad-esqueleto" style={{ height: 300 }} />)}</div>}
       {projetos && visiveis.length === 0 && (
         <div className="ad-vazio"><p><b>Nenhum projeto aqui.</b></p><p className="ad-mudo">Mude o filtro ou a busca, ou clique em Novo projeto.</p></div>
@@ -185,15 +191,23 @@ export default function Painel() {
   )
 }
 
+const ICONES = {
+  publicado: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9S14.5 18.5 12 21c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3z',
+  na_vitrine: 'M3 6h18v12H3zM7 18v2M17 18v2M3 14h18',
+  na_faixa: 'M3 9h18M3 15h18M7 9v6M12 9v6M17 9v6',
+}
 function Botao({ p, campo, txt, falta, onTrocar }) {
   const ligado = p[campo]
   const bloqueado = !ligado && falta
   return (
     <button type="button" className={'ad-selo ad-selo-bt' + (ligado ? ' ad-selo-on' : '')}
       aria-pressed={ligado} disabled={!!bloqueado}
-      title={bloqueado ? falta : ligado ? 'Clique para tirar' : 'Clique para mostrar'}
+      title={bloqueado ? falta : `${txt}: ${ligado ? 'ligado (toque para tirar)' : 'desligado (toque para ligar)'}`}
+      aria-label={`${txt}: ${ligado ? 'ligado' : 'desligado'}`}
       onClick={() => onTrocar(p, campo)}>
-      <span aria-hidden="true">{ligado ? '✓' : '○'}</span> {txt}
+      <span className="ad-selo-marca" aria-hidden="true">{ligado ? '✓' : '○'}</span>
+      <svg className="ad-selo-ico" viewBox="0 0 24 24" aria-hidden="true"><path d={ICONES[campo]} /></svg>
+      <span className="ad-selo-txt">{txt}</span>
     </button>
   )
 }
