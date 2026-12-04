@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
+import useContagem from './useContagem.js'
 
 /* Visão geral: números do site (visitas, de onde vêm, cases mais vistos, cliques) e pedidos. */
 const PERIODOS = [
@@ -20,7 +21,11 @@ const NOMES_DISP = { celular: 'Celular', computador: 'Computador', tablet: 'Tabl
 const capital = (s) => s.charAt(0).toUpperCase() + s.slice(1)
 const fmt = (n) => Number(n || 0).toLocaleString('pt-BR')
 
-export default function VisaoGeral({ onVerPedidos }) {
+const saudacao = () => { const h = new Date().getHours(); return h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite' }
+const hoje = () => new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })
+
+export default function VisaoGeral({ onVerPedidos, nome, acesso }) {
+  const vePedidos = acesso?.permissoes?.includes('ver_pedidos')
   const [dias, setDias] = useState(30)
   const [r, setR] = useState(null)
   const [erro, setErro] = useState('')
@@ -50,10 +55,11 @@ export default function VisaoGeral({ onVerPedidos }) {
     <main className="ad-wrap ad-pagina">
       <div className="ad-titulo">
         <div>
-          <h1>Visão geral</h1>
+          <p className="ad-data">{capital(hoje())}</p>
+          <h1>{saudacao()}, {nome}.</h1>
           <p className="ad-mudo">
             Como o site está indo. Os números contam pessoas de forma anônima (sem nome nem dados pessoais)
-            e não incluem as suas próprias visitas.
+            e não incluem as visitas da equipe.
           </p>
         </div>
         <div className="ad-filtros" role="group" aria-label="Período">
@@ -67,16 +73,18 @@ export default function VisaoGeral({ onVerPedidos }) {
 
       {erro && <p className="ad-erro" role="alert">{erro}</p>}
 
-      {r && r.pedidos_novos > 0 && (
+      {vePedidos && r && r.pedidos_novos > 0 && (
         <button className="ad-alerta" onClick={onVerPedidos}>
-          <b>{r.pedidos_novos === 1 ? '1 pedido novo' : `${r.pedidos_novos} pedidos novos`}</b> esperando resposta →
+          <span className="ad-alerta-ponto" aria-hidden="true" />
+          <span><b>{r.pedidos_novos === 1 ? '1 pedido novo' : `${r.pedidos_novos} pedidos novos`}</b> esperando resposta.</span>
+          <span className="ad-alerta-acao">Ver pedidos</span>
         </button>
       )}
 
       <section className="ad-cartoes" aria-label="Números principais">
         <Numero titulo="Pessoas que visitaram" valor={r?.visitantes} dica="Cada pessoa conta uma vez, mesmo voltando várias vezes." />
         <Numero titulo="Visitas" valor={r?.visitas} dica="Cada vez que alguém abre o site." />
-        <Numero titulo="Pedidos de orçamento" valor={r?.pedidos} dica="Formulários preenchidos no período." />
+        <Numero titulo="Pedidos de orçamento" valor={r?.pedidos} dica={r?.incompletos ? `+ ${r.incompletos} que preencheram e não enviaram.` : 'Formulários enviados no período.'} />
         <Numero titulo="Cliques no WhatsApp" valor={r?.cliques_whatsapp} dica="Botões de WhatsApp do site." />
       </section>
 
@@ -105,10 +113,11 @@ export default function VisaoGeral({ onVerPedidos }) {
 }
 
 function Numero({ titulo, valor, dica }) {
+  const v = useContagem(valor)
   return (
     <div className="ad-numero">
       <span className="ad-numero-titulo">{titulo}</span>
-      <strong>{valor === undefined ? '…' : fmt(valor)}</strong>
+      <strong>{valor === undefined ? '…' : fmt(v)}</strong>
       <span className="ad-mudo">{dica}</span>
     </div>
   )
@@ -124,10 +133,10 @@ function Ranking({ titulo, itens, unidade, vazio }) {
       {itens && itens.length === 0 && <p className="ad-mudo">{vazio}</p>}
       {itens && itens.length > 0 && (
         <ol>
-          {itens.map((i) => (
+          {itens.map((i, k) => (
             <li key={i.nome} title={`${i.nome}: ${fmt(i.n)} ${unidade}`}>
               <div className="ad-rank-linha"><span>{i.nome}</span><b>{fmt(i.n)}</b></div>
-              <div className="ad-rank-trilho"><div className="ad-rank-barra" style={{ width: `${(i.n / max) * 100}%` }} /></div>
+              <div className="ad-rank-trilho"><div className="ad-rank-barra" style={{ width: `${(i.n / max) * 100}%`, '--i': k }} /></div>
             </li>
           ))}
         </ol>
@@ -177,7 +186,7 @@ function GraficoDias({ dados }) {
             <g key={p.dia} onMouseEnter={() => setFoco(i)} onTouchStart={() => setFoco(i)}>
               <rect x={esq + i * larg} y={topo} width={larg} height={H - topo - base} fill="transparent" />
               {alto > 0 && (
-                <path className={'ad-g-barra' + (foco === i ? ' on' : '')}
+                <path className={'ad-g-barra' + (foco === i ? ' on' : '')} style={{ '--i': i }}
                   d={`M${x},${H - base} V${y(p.visitantes) + r} Q${x},${y(p.visitantes)} ${x + r},${y(p.visitantes)} H${x + barra - r} Q${x + barra},${y(p.visitantes)} ${x + barra},${y(p.visitantes) + r} V${H - base} Z`} />
               )}
               {i % cadaQuantos === 0 && <text x={x + barra / 2} y={H - 8} className="ad-g-eixo" textAnchor="middle">{rotulo(p.dia)}</text>}

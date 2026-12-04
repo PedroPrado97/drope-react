@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 import Editor from './Editor.jsx'
+import { avisar } from './avisos.js'
 
 /* Tela principal do painel: lista de projetos, busca, ordem e botões de ação. */
 export default function Painel() {
@@ -8,7 +9,6 @@ export default function Painel() {
   const [erro, setErro] = useState('')
   const [editando, setEditando] = useState(null)      // null = lista; {} = novo; objeto = editar
   const [busca, setBusca] = useState('')
-  const [aviso, setAviso] = useState('')
 
   const carregar = useCallback(async () => {
     const { data, error } = await supabase.from('projetos').select('*')
@@ -19,11 +19,6 @@ export default function Painel() {
 
   useEffect(() => { carregar() }, [carregar])
 
-  useEffect(() => {
-    if (!aviso) return
-    const t = setTimeout(() => setAviso(''), 3500)
-    return () => clearTimeout(t)
-  }, [aviso])
 
   /* Sobe ou desce um projeto na ordem (troca de lugar com o vizinho) */
   const mover = async (i, dir) => {
@@ -47,13 +42,13 @@ export default function Painel() {
     if (error) { setErro('Não foi possível salvar a mudança. Recarregue a página.'); carregar() }
     else {
       const nomes = { publicado: 'no site', na_vitrine: 'na vitrine', na_faixa: 'na faixa de logos' }
-      setAviso(`"${p.nome}" ${valor ? 'agora aparece' : 'não aparece mais'} ${nomes[campo]}.`)
+      avisar(`"${p.nome}" ${valor ? 'agora aparece' : 'não aparece mais'} ${nomes[campo]}.`)
     }
   }
 
   const fecharEditor = (msg) => {
     setEditando(null)
-    if (msg) setAviso(msg)
+    if (msg) avisar(msg)
     carregar()
     window.scrollTo(0, 0)
   }
@@ -76,7 +71,7 @@ export default function Painel() {
   return (
     <>
 
-      <main className="ad-wrap">
+      <main className="ad-wrap ad-pagina">
         <div className="ad-titulo">
           <div>
             <h1>Projetos</h1>
@@ -89,7 +84,6 @@ export default function Painel() {
           <button className="ad-bt ad-bt-cheio" onClick={() => setEditando({})}>+ Novo projeto</button>
         </div>
 
-        {aviso && <p className="ad-ok" role="status">{aviso}</p>}
         {erro && <p className="ad-erro" role="alert">{erro}</p>}
 
         <div className="ad-ferramentas">

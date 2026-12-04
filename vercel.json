@@ -1,19 +1,114 @@
 {
   "redirects": [
-    { "source": "/brisa.html", "destination": "/case/brisa", "permanent": false },
-    { "source": "/atelie-alencar.html", "destination": "/case/atelie-alencar", "permanent": false },
-    { "source": "/rumo.html", "destination": "/case/rumo-livre-360", "permanent": false },
-    { "source": "/rancho.html", "destination": "/case/rancho-pardo", "permanent": false },
-    { "source": "/tiger.html", "destination": "/case/tiger-store", "permanent": false },
-    { "source": "/jeff.html", "destination": "/case/jeff-tattoo", "permanent": false },
-    { "source": "/italo.html", "destination": "/case/italo-paiva-fotografia", "permanent": false },
-    { "source": "/eu-amo-volei.html", "destination": "/case/eu-amo-volei", "permanent": false },
-    { "source": "/mentoria.html", "destination": "/case/mentoria-atena", "permanent": false },
-    { "source": "/printcast.html", "destination": "/case/printcast", "permanent": false },
-    { "source": "/raquel.html", "destination": "/case/raquel-ramos", "permanent": false },
-    { "source": "/supremefit.html", "destination": "/case/supremefit-suplementos", "permanent": false }
+    {
+      "source": "/brisa.html",
+      "destination": "/case/brisa",
+      "permanent": false
+    },
+    {
+      "source": "/atelie-alencar.html",
+      "destination": "/case/atelie-alencar",
+      "permanent": false
+    },
+    {
+      "source": "/rumo.html",
+      "destination": "/case/rumo-livre-360",
+      "permanent": false
+    },
+    {
+      "source": "/rancho.html",
+      "destination": "/case/rancho-pardo",
+      "permanent": false
+    },
+    {
+      "source": "/tiger.html",
+      "destination": "/case/tiger-store",
+      "permanent": false
+    },
+    {
+      "source": "/jeff.html",
+      "destination": "/case/jeff-tattoo",
+      "permanent": false
+    },
+    {
+      "source": "/italo.html",
+      "destination": "/case/italo-paiva-fotografia",
+      "permanent": false
+    },
+    {
+      "source": "/eu-amo-volei.html",
+      "destination": "/case/eu-amo-volei",
+      "permanent": false
+    },
+    {
+      "source": "/mentoria.html",
+      "destination": "/case/mentoria-atena",
+      "permanent": false
+    },
+    {
+      "source": "/printcast.html",
+      "destination": "/case/printcast",
+      "permanent": false
+    },
+    {
+      "source": "/raquel.html",
+      "destination": "/case/raquel-ramos",
+      "permanent": false
+    },
+    {
+      "source": "/supremefit.html",
+      "destination": "/case/supremefit-suplementos",
+      "permanent": false
+    }
   ],
   "rewrites": [
-    { "source": "/((?!.*\\.).*)", "destination": "/index.html" }
+    {
+      "source": "/((?!.*\\.).*)",
+      "destination": "/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=(), payment=()"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        }
+      ]
+    },
+    {
+      "source": "/admin(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://whaujrcypysqsiapczlz.supabase.co; font-src 'self' data:; connect-src 'self' https://whaujrcypysqsiapczlz.supabase.co wss://whaujrcypysqsiapczlz.supabase.co; media-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    }
   ]
 }

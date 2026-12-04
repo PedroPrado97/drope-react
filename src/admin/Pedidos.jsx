@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
+import { avisar } from './avisos.js'
 
 /* Pedidos de orçamento que chegaram pelo formulário do site. */
 export const SITUACOES = [
@@ -20,7 +21,7 @@ const numeroWhats = (txt) => {
   return n
 }
 
-export default function Pedidos({ onMudou }) {
+export default function Pedidos({ onMudou, podeEditar }) {
   const [lista, setLista] = useState(null)
   const [erro, setErro] = useState('')
   const [filtro, setFiltro] = useState('todos')
@@ -36,20 +37,22 @@ export default function Pedidos({ onMudou }) {
   const salvar = async (id, campos) => {
     setLista((l) => l.map((p) => (p.id === id ? { ...p, ...campos } : p)))
     const { error } = await supabase.from('pedidos').update(campos).eq('id', id)
-    if (error) { setErro('Não foi possível salvar. Tente de novo.'); carregar() }
+    if (error) { avisar('Não foi possível salvar. Tente de novo.', 'erro'); carregar() }
+    else if (campos.status) avisar('Situação atualizada.')
     onMudou?.()
   }
 
   const excluir = async (p) => {
     if (!window.confirm(`Apagar o pedido de ${p.nome}? Não dá para desfazer.`)) return
     const { error } = await supabase.from('pedidos').delete().eq('id', p.id)
-    if (error) return setErro('Não foi possível apagar. Tente de novo.')
+    if (error) return avisar('Não foi possível apagar. Tente de novo.', 'erro')
     setLista((l) => l.filter((x) => x.id !== p.id))
+    avisar('Pedido apagado.')
     onMudou?.()
   }
 
-  const contagem = (id) => (lista || []).filter((p) => p.status === id).length
-  const visiveis = (lista || []).filter((p) => filtro === 'todos' || p.status === filtro)
+  const contagem = (id) => (lista || []).filter((p) => (id === 'incompleto' ? !p.enviado : p.status === id)).length
+  const visiveis = (lista || []).filter((p) => filtro === 'todos' || (filtro === 'incompleto' ? !p.enviado : p.status === filtro))
 
   return (
     <main className="ad-wrap ad-pagina">
@@ -57,8 +60,8 @@ export default function Pedidos({ onMudou }) {
         <div>
           <h1>Pedidos</h1>
           <p className="ad-mudo">
-            Cada vez que alguém preenche o formulário “Pedir orçamento” do site, o pedido aparece aqui
-            (além de ir para o WhatsApp). Mude a <b>situação</b> para organizar quem já foi atendido.
+            Tudo que as pessoas preenchem no formulário “Pedir orçamento” do site aparece aqui, <b>mesmo quem
+            não chegou a clicar em enviar</b> (esses ficam marcados como “Não enviou”). Mude a situação para organizar quem já foi atendido.
           </p>
         </div>
       </div>
@@ -74,6 +77,9 @@ export default function Pedidos({ onMudou }) {
             {s.txt} <span>{lista ? contagem(s.id) : '…'}</span>
           </button>
         ))}
+        <button className={'ad-filtro' + (filtro === 'incompleto' ? ' on' : '')} onClick={() => setFiltro('incompleto')}>
+          Não enviaram <span>{lista ? contagem('incompleto') : '…'}</span>
+        </button>
       </div>
 
       {!lista && !erro && <p className="ad-mudo">Carregando…</p>}
@@ -91,16 +97,20 @@ export default function Pedidos({ onMudou }) {
             <li key={p.id} className={'ad-pedido' + (p.status === 'novo' ? ' ad-pedido-novo' : '')}>
               <button className="ad-pedido-topo" onClick={() => setAberto(aberta ? null : p.id)} aria-expanded={aberta}>
                 <span className={'ad-situacao ad-sit-' + p.status}>{nomeSituacao[p.status]}</span>
-                <strong>{p.nome}</strong>
+                <strong>{p.nome || 'Sem nome'}</strong>
+                {!p.enviado && <span className="ad-selo ad-selo-aviso" title="Preencheu o formulário mas não clicou em enviar">Não enviou</span>}
                 <span className="ad-mudo ad-pedido-resumo">{[p.empresa, p.cidade].filter(Boolean).join(' · ')}</span>
-                <span className="ad-mudo ad-pedido-data">{dataBonita(p.criado_em)}</span>
+                <span className="ad-mudo ad-pedido-data">{dataBonita(p.enviado ? p.criado_em : p.atualizado_em)}</span>
                 <span className="ad-seta" aria-hidden="true">{aberta ? '▴' : '▾'}</span>
               </button>
 
               {aberta && (
                 <div className="ad-pedido-corpo">
+                  {!p.enviado && (
+                    <p className="ad-info">Esta pessoa começou a preencher o formulário, mas <b>não clicou em enviar</b>. Vale chamar no WhatsApp.</p>
+                  )}
                   <dl className="ad-dados">
-                    <div><dt>WhatsApp</dt><dd>{p.whatsapp}</dd></div>
+                    <div><dt>WhatsApp</dt><dd>{p.whatsapp || '—'}</dd></div>
                     <div><dt>Empresa</dt><dd>{p.empresa || '—'}</dd></div>
                     <div><dt>Cidade</dt><dd>{p.cidade || '—'}</dd></div>
                     <div><dt>Veio de</dt><dd>{p.origem || 'direto / não identificado'}</dd></div>
@@ -108,7 +118,7 @@ export default function Pedidos({ onMudou }) {
                     <div className="ad-dados-largo"><dt>Sobre o projeto</dt><dd className="ad-quebra">{p.sobre || '—'}</dd></div>
                   </dl>
 
-                  <div className="ad-grade">
+                  {podeEditar && <div className="ad-grade">
                     <label className="ad-campo">
                       <span>Situação</span>
                       <select className="ad-select" value={p.status} onChange={(e) => salvar(p.id, { status: e.target.value })}>
@@ -116,15 +126,17 @@ export default function Pedidos({ onMudou }) {
                       </select>
                     </label>
                     <Anotacao valor={p.anotacao} onSalvar={(v) => salvar(p.id, { anotacao: v })} />
-                  </div>
+                  </div>}
 
                   <div className="ad-linha">
-                    <a className="ad-bt ad-bt-cheio" href={`https://wa.me/${numeroWhats(p.whatsapp)}`} target="_blank" rel="noopener"
-                      onClick={() => p.status === 'novo' && salvar(p.id, { status: 'conversando' })}>
-                      Responder no WhatsApp ↗
-                    </a>
+                    {p.whatsapp && (
+                      <a className="ad-bt ad-bt-cheio" href={`https://wa.me/${numeroWhats(p.whatsapp)}`} target="_blank" rel="noopener"
+                        onClick={() => podeEditar && p.status === 'novo' && salvar(p.id, { status: 'conversando' })}>
+                        Responder no WhatsApp ↗
+                      </a>
+                    )}
                     <span className="ad-espaco" />
-                    <button className="ad-bt ad-bt-perigo" onClick={() => excluir(p)}>Apagar</button>
+                    {podeEditar && <button className="ad-bt ad-bt-perigo" onClick={() => excluir(p)}>Apagar</button>}
                   </div>
                 </div>
               )}

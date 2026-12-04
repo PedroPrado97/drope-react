@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useIdioma } from '../context/Idioma.jsx'
 import { supabase } from '../lib/supabase.js'
 import { registrarClique } from '../lib/rastreio.js'
@@ -14,6 +14,21 @@ const OPCOES = [
 ]
 
 export const WHATSAPP_NUMERO = '5577999709584'
+
+/* Cada preenchimento ganha um código e uma chave guardados só neste navegador.
+   A chave permite atualizar o mesmo pedido enquanto a pessoa digita, sem deixar ninguém mexer nos dos outros. */
+function codigoDoPreenchimento(novo = false) {
+  const gera = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0; return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16)
+  }))
+  try {
+    let v = JSON.parse(sessionStorage.getItem('drope-form') || 'null')
+    if (!v || novo) { v = { id: gera(), chave: gera() + gera() }; sessionStorage.setItem('drope-form', JSON.stringify(v)) }
+    return v
+  } catch {
+    return { id: gera(), chave: gera() + gera() }
+  }
+}
 const VAZIO = { nome: '', whatsapp: '', empresa: '', cidade: '', opcao: '', sobre: '' }
 
 export default function Cta() {
@@ -23,6 +38,26 @@ export default function Cta() {
   const [erro, setErro] = useState('')
 
   const mudar = (campo) => (e) => setDados({ ...dados, [campo]: e.target.value })
+
+  /* guarda o que foi preenchido (mesmo sem enviar), um pouco depois da pessoa parar de digitar */
+  const ultimoSalvo = useRef('')
+  const guardar = (enviado) => {
+    const txt = JSON.stringify(dados)
+    if (!enviado && txt === ultimoSalvo.current) return
+    if (!dados.nome.trim() && !dados.whatsapp.trim()) return
+    ultimoSalvo.current = txt
+    const { id, chave } = codigoDoPreenchimento()
+    let origem = ''
+    try { origem = sessionStorage.getItem('drope-origem') || '' } catch { /* segue */ }
+    supabase.rpc('salvar_formulario', {
+      p_id: id, p_chave: chave, p_enviado: enviado,
+      p_dados: { ...dados, idioma: idioma || '', origem },
+    }).then(() => {}, () => {})
+  }
+  useEffect(() => {
+    const t = setTimeout(() => guardar(false), 1200)
+    return () => clearTimeout(t)
+  }, [dados])
 
   const enviar = (e) => {
     e.preventDefault()
@@ -41,15 +76,10 @@ export default function Cta() {
       `*Procura:* ${dados.opcao}`,
       `*Sobre o projeto:* ${dados.sobre || '-'}`,
     ]
-    /* guarda o pedido no painel do estúdio (sem travar o envio pelo WhatsApp) */
-    let origem = ''
-    try { origem = sessionStorage.getItem('drope-origem') || '' } catch { /* segue */ }
-    supabase.from('pedidos').insert({
-      nome: dados.nome.trim().slice(0, 120), whatsapp: dados.whatsapp.trim().slice(0, 40),
-      empresa: dados.empresa.trim().slice(0, 160), cidade: dados.cidade.trim().slice(0, 120),
-      opcao: dados.opcao.slice(0, 200), sobre: dados.sobre.trim().slice(0, 3000),
-      idioma: (idioma || '').slice(0, 10), origem: origem.slice(0, 120),
-    }).then(() => {}, () => {})
+    /* marca o pedido como enviado no painel do estúdio (sem travar o envio pelo WhatsApp) */
+    guardar(true)
+    codigoDoPreenchimento(true) /* um próximo preenchimento vira outro pedido */
+    ultimoSalvo.current = ''
     registrarClique('formulario')
     window.open(`https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(linhas.join('\n'))}`, '_blank', 'noopener')
   }
@@ -128,6 +158,7 @@ export default function Cta() {
               </label>
 
               {erro && <p className="ct-erro" role="alert">{t(erro)}</p>}
+              <p className="ct-aviso-dados">{t('O que você preencher fica salvo para o estúdio poder retornar o seu contato.')}</p>
               <button type="submit" className="ct-enviar">
                 {t('Enviar e falar com o comercial')}
                 <span className="ct-enviar-seta" aria-hidden="true">↗</span>

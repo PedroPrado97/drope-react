@@ -1,6 +1,7 @@
 /* Traduções do site: a chave é o texto em português, como aparece na página */
 export const TRADUCOES = {
   en: {
+    'O que você preencher fica salvo para o estúdio poder retornar o seu contato.': 'What you fill in is saved so the studio can get back to you.',
     'Rodapé': 'Footer',
     'Toda marca tem algo a dizer.': 'Every brand has something to say.',
     'Vamos descobrir o que é?': 'Shall we find out what it is?',
@@ -88,6 +89,7 @@ export const TRADUCOES = {
     'observadora': 'observant',
   },
   es: {
+    'O que você preencher fica salvo para o estúdio poder retornar o seu contato.': 'Lo que completes queda guardado para que el estudio pueda responderte.',
     'Rodapé': 'Pie de página',
     'Toda marca tem algo a dizer.': 'Toda marca tiene algo que decir.',
     'Vamos descobrir o que é?': '¿Vamos a descubrir qué es?',
