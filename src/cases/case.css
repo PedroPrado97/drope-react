@@ -48,3 +48,4 @@ html:has(.cs){background:#fff}
 @media (max-width:900px){.cs-ficha dl{grid-template-columns:1fr 1fr}}
 @media (max-width:600px){.cs-ficha dl{grid-template-columns:1fr}.cs-info{padding:64px 0}.cs-logo{margin-bottom:56px}}
 .cs main{background:none;overflow:visible}
+.cs-bloco-titulo{font-size:clamp(36px,5vw,64px);font-weight:700;letter-spacing:-.02em;line-height:1.05;margin-bottom:56px;color:#fff}

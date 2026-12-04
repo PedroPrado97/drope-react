@@ -5,16 +5,21 @@ import { enviarImagem, apagarImagens } from './imagens.js'
 /* Formulário de um projeto (novo ou existente). */
 const VAZIO = {
   nome: '', segmento: '', servico: 'Identidade visual', ano: String(new Date().getFullYear()), cidade: '',
-  descricao: '', descricao_en: '', capa_url: null, logo_url: null, galeria: [], link_case: null,
+  descricao: '', descricao_en: '', capa_url: null, logo_url: null, conteudo: [], link_case: null,
+  agencia: 'Drope Studio', cliente: '',
   publicado: false, na_vitrine: true, na_faixa: true,
 }
+
+/* cada item do conteúdo ganha uma chave só para a tela (não vai para o banco) */
+const comChave = (c) => ({ ...c, _k: Math.random().toString(36).slice(2) })
+const semChave = ({ _k, ...c }) => c
 
 const paraSlug = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
   .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'projeto'
 
 export default function Editor({ projeto, proximaOrdem, onFechar }) {
   const novo = !projeto.id
-  const [f, setF] = useState(() => ({ ...VAZIO, ...projeto, galeria: projeto.galeria || [] }))
+  const [f, setF] = useState(() => ({ ...VAZIO, ...projeto, conteudo: (projeto.conteudo || []).map(comChave) }))
   const [enviando, setEnviando] = useState('')   // texto do que está subindo
   const [salvando, setSalvando] = useState(false)
   const [erro, setErro] = useState('')
@@ -34,7 +39,7 @@ export default function Editor({ projeto, proximaOrdem, onFechar }) {
         urls.push(await enviarImagem(lista[i], pasta.current))
       }
       setF((x) => {
-        if (onde === 'galeria') return { ...x, galeria: [...x.galeria, ...urls] }
+        if (onde === 'conteudo') return { ...x, conteudo: [...x.conteudo, ...urls.map((url) => comChave({ tipo: 'foto', url }))] }
         if (x[onde]) setRemovidas((r) => [...r, x[onde]])
         return { ...x, [onde]: urls[0] }
       })
@@ -47,22 +52,27 @@ export default function Editor({ projeto, proximaOrdem, onFechar }) {
 
   const tirar = (onde, i) => {
     setF((x) => {
-      if (onde === 'galeria') {
-        setRemovidas((r) => [...r, x.galeria[i]])
-        return { ...x, galeria: x.galeria.filter((_, k) => k !== i) }
+      if (onde === 'conteudo') {
+        const item = x.conteudo[i]
+        if (item.tipo === 'foto') setRemovidas((r) => [...r, item.url])
+        return { ...x, conteudo: x.conteudo.filter((_, k) => k !== i) }
       }
       setRemovidas((r) => [...r, x[onde]])
       return { ...x, [onde]: null }
     })
   }
 
-  const moverFoto = (i, dir) => setF((x) => {
-    const g = [...x.galeria]
+  const moverItem = (i, dir) => setF((x) => {
+    const g = [...x.conteudo]
     const j = i + dir
     if (j < 0 || j >= g.length) return x
     ;[g[i], g[j]] = [g[j], g[i]]
-    return { ...x, galeria: g }
+    return { ...x, conteudo: g }
   })
+  const novoTexto = () => setF((x) => ({ ...x, conteudo: [...x.conteudo, comChave({ tipo: 'texto', titulo: '', pt: '', en: '' })] }))
+  const mudaTexto = (i, campo, valor) => setF((x) => ({
+    ...x, conteudo: x.conteudo.map((c, k) => (k === i ? { ...c, [campo]: valor } : c)),
+  }))
 
   const salvar = async (e) => {
     e.preventDefault()
@@ -74,8 +84,10 @@ export default function Editor({ projeto, proximaOrdem, onFechar }) {
 
     const dados = {
       nome: f.nome.trim(), segmento: f.segmento.trim(), servico: f.servico.trim(), ano: f.ano.trim(), cidade: f.cidade.trim(),
+      agencia: f.agencia.trim(), cliente: f.cliente.trim(),
       descricao: f.descricao.trim(), descricao_en: f.descricao_en.trim(),
-      capa_url: f.capa_url, logo_url: f.logo_url, galeria: f.galeria, link_case: f.link_case || null,
+      capa_url: f.capa_url, logo_url: f.logo_url, link_case: f.link_case || null,
+      conteudo: f.conteudo.map(semChave).filter((c) => c.tipo === 'foto' || c.titulo || c.pt || c.en),
       publicado: f.publicado, na_vitrine: f.na_vitrine, na_faixa: f.na_faixa,
     }
 
@@ -109,7 +121,7 @@ export default function Editor({ projeto, proximaOrdem, onFechar }) {
       setSalvando(false)
       return setErro('Não foi possível excluir. Tente de novo.')
     }
-    await apagarImagens([projeto.capa_url, projeto.logo_url, ...(projeto.galeria || []), ...removidas]).catch(() => {})
+    await apagarImagens([projeto.capa_url, projeto.logo_url, ...(projeto.conteudo || []).map((c) => c.url), ...removidas]).catch(() => {})
     setSalvando(false)
     onFechar(`"${projeto.nome}" foi excluído.`)
   }
@@ -145,6 +157,14 @@ export default function Editor({ projeto, proximaOrdem, onFechar }) {
               <span>Cidade</span>
               <input value={f.cidade} onChange={muda('cidade')} placeholder="Ex.: Vitória da Conquista, Brasil" />
             </label>
+            <label className="ad-campo">
+              <span>Agência</span>
+              <input value={f.agencia} onChange={muda('agencia')} placeholder="Drope Studio" />
+            </label>
+            <label className="ad-campo">
+              <span>Cliente</span>
+              <input value={f.cliente} onChange={muda('cliente')} placeholder="Se ficar vazio, usa o nome do projeto" />
+            </label>
           </div>
           <label className="ad-campo">
             <span>Sobre o projeto (português)</span>
@@ -162,37 +182,51 @@ export default function Editor({ projeto, proximaOrdem, onFechar }) {
           <div className="ad-grade">
             <UmaImagem titulo="Logo" dica="Aparece na faixa de logos que passa sozinha. Ideal: fundo transparente (PNG ou SVG)."
               url={f.logo_url} onEnviar={(a) => subir(a, 'logo_url')} onTirar={() => tirar('logo_url')} logo ocupado={!!enviando} />
-            <UmaImagem titulo="Capa" dica="Imagem grande da vitrine de Projetos e topo da página do case. Ideal: horizontal."
+            <UmaImagem titulo="Capa" dica="Imagem grande da vitrine de Projetos (o carrossel da página inicial). Ideal: horizontal."
               url={f.capa_url} onEnviar={(a) => subir(a, 'capa_url')} onTirar={() => tirar('capa_url')} ocupado={!!enviando} />
           </div>
 
-          <div className="ad-campo">
-            <span>Galeria (fotos da página do case)</span>
-            <p className="ad-mudo">Pode escolher várias de uma vez. Use as setas para mudar a ordem.</p>
-            <div className="ad-galeria">
-              {f.galeria.map((src, i) => (
-                <figure key={src}>
-                  <img src={src} alt={`Foto ${i + 1}`} loading="lazy" />
-                  <figcaption>
-                    <button type="button" onClick={() => moverFoto(i, -1)} disabled={i === 0} aria-label="Mover para antes">←</button>
-                    <span>{i + 1}</span>
-                    <button type="button" onClick={() => moverFoto(i, 1)} disabled={i === f.galeria.length - 1} aria-label="Mover para depois">→</button>
-                    <button type="button" className="ad-tirar" onClick={() => tirar('galeria', i)} aria-label="Remover foto">Remover</button>
-                  </figcaption>
-                </figure>
-              ))}
-              <label className={'ad-soltar' + (enviando ? ' ad-desligado' : '')}>
-                <input type="file" accept="image/*" multiple disabled={!!enviando}
-                  onChange={(e) => { subir(e.target.files, 'galeria'); e.target.value = '' }} />
-                <span>+ Adicionar fotos</span>
-              </label>
-            </div>
-          </div>
           {enviando && <p className="ad-ok" role="status">{enviando}</p>}
         </section>
 
         <section className="ad-bloco">
-          <h2>3. Onde aparece no site</h2>
+          <h2>3. Conteúdo da página do case</h2>
+          <p className="ad-mudo">
+            É tudo que aparece na página do projeto, de cima para baixo. <b>A primeira foto vai para o topo da página</b>,
+            antes do texto “Sobre o projeto”. Use as setas para mudar a ordem e “+ Bloco de texto” para pôr um texto entre
+            as fotos (ex.: Tipografia, Paleta de cores).
+          </p>
+          <div className="ad-galeria">
+            {f.conteudo.map((c, i) => (
+              <figure key={c._k} className={c.tipo === 'texto' ? 'ad-item-texto' : ''}>
+                {c.tipo === 'foto' ? (
+                  <img src={c.url} alt={`Item ${i + 1}`} loading="lazy" />
+                ) : (
+                  <div className="ad-texto-bloco">
+                    <input value={c.titulo} onChange={(e) => mudaTexto(i, 'titulo', e.target.value)} placeholder="Título (ex.: Tipografia)" />
+                    <textarea rows={4} value={c.pt} onChange={(e) => mudaTexto(i, 'pt', e.target.value)} placeholder="Texto em português" />
+                    <textarea rows={3} value={c.en} onChange={(e) => mudaTexto(i, 'en', e.target.value)} placeholder="Texto em inglês (opcional)" />
+                  </div>
+                )}
+                <figcaption>
+                  <button type="button" onClick={() => moverItem(i, -1)} disabled={i === 0} aria-label="Mover para antes">←</button>
+                  <span>{i === 0 && c.tipo === 'foto' ? 'Topo' : i + 1}</span>
+                  <button type="button" onClick={() => moverItem(i, 1)} disabled={i === f.conteudo.length - 1} aria-label="Mover para depois">→</button>
+                  <button type="button" className="ad-tirar" onClick={() => tirar('conteudo', i)} aria-label="Remover">Remover</button>
+                </figcaption>
+              </figure>
+            ))}
+            <label className={'ad-soltar' + (enviando ? ' ad-desligado' : '')}>
+              <input type="file" accept="image/*" multiple disabled={!!enviando}
+                onChange={(e) => { subir(e.target.files, 'conteudo'); e.target.value = '' }} />
+              <span>+ Adicionar fotos</span>
+            </label>
+            <button type="button" className="ad-soltar" onClick={novoTexto}>+ Bloco de texto</button>
+          </div>
+        </section>
+
+        <section className="ad-bloco">
+          <h2>4. Onde aparece no site</h2>
           <Chave marcado={f.publicado} onChange={muda('publicado')} titulo="Publicado"
             dica="Ligado: aparece no site. Desligado: fica guardado como rascunho, só você vê aqui no painel." />
           <Chave marcado={f.na_vitrine} onChange={muda('na_vitrine')} titulo="Vitrine de Projetos"

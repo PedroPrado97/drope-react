@@ -21,7 +21,13 @@ export default function CasePagina({ slug }) {
     if (p) document.title = `${p.nome} | Drope Studio`
   }, [p])
 
-  const fotos = p ? [p.capa_url, ...(p.galeria || [])].filter(Boolean) : []
+  /* Conteúdo da página: fotos e blocos de texto, na ordem do painel.
+     A primeira foto vai para o topo; sem fotos, usa a capa da vitrine. */
+  const conteudo = p && Array.isArray(p.conteudo) ? p.conteudo.filter((c) => c && (c.tipo === 'texto' || c.url)) : []
+  const iTopo = conteudo.findIndex((c) => c.tipo === 'foto')
+  const topo = iTopo >= 0 ? conteudo[iTopo].url : p?.capa_url
+  const resto = iTopo >= 0 ? conteudo.filter((_, i) => i !== iTopo) : conteudo
+  const fotos = [topo, ...resto.filter((c) => c.tipo === 'foto').map((c) => c.url)].filter(Boolean)
 
   useEffect(() => {
     if (aberta < 0) return
@@ -57,8 +63,8 @@ export default function CasePagina({ slug }) {
     ['Ano', p.ano],
     ['Diretor Criativo', 'Pedro Prado'],
     ['Cidade', p.cidade],
-    ['Agência', 'Drope Studio'],
-    ['Cliente', p.nome],
+    ['Agência', p.agencia || 'Drope Studio'],
+    ['Cliente', p.cliente || p.nome],
   ].filter(([, v]) => v)
 
   return (
@@ -71,9 +77,9 @@ export default function CasePagina({ slug }) {
       </header>
 
       <main>
-        {p.capa_url && (
+        {topo && (
           <figure className="cs-capa">
-            <img src={p.capa_url} alt={`${p.nome}, capa`} onClick={() => setAberta(0)} />
+            <img src={topo} alt={`${p.nome}, capa`} onClick={() => setAberta(0)} />
           </figure>
         )}
 
@@ -96,13 +102,27 @@ export default function CasePagina({ slug }) {
           </div>
         </section>
 
-        {(p.galeria || []).length > 0 && (
+        {resto.length > 0 && (
           <div className="cs-galeria">
-            {p.galeria.map((src, i) => (
-              <figure key={src + i}>
-                <img src={src} alt={`${p.nome}, foto ${i + 2}`} loading="lazy" onClick={() => setAberta(i + (p.capa_url ? 1 : 0))} />
-              </figure>
-            ))}
+            {resto.map((c, i) => {
+              if (c.tipo === 'texto') {
+                return (
+                  <section className="cs-info" key={'t' + i}>
+                    <div className="cs-wrap">
+                      {c.titulo && <h2 className="cs-bloco-titulo">{c.titulo}</h2>}
+                      {c.pt && <><p className="cs-tag">PT. BR</p><p className="cs-texto">{c.pt}</p></>}
+                      {c.en && <div className="cs-lang"><p className="cs-tag">EN. UK</p><p className="cs-texto" lang="en">{c.en}</p></div>}
+                    </div>
+                  </section>
+                )
+              }
+              const n = fotos.indexOf(c.url)
+              return (
+                <figure key={c.url + i}>
+                  <img src={c.url} alt={`${p.nome}, foto ${n + 1}`} loading="lazy" onClick={() => setAberta(n)} />
+                </figure>
+              )
+            })}
           </div>
         )}
 

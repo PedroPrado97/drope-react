@@ -122,3 +122,7 @@ main.ad-wrap{background:none;overflow:visible}
 .ad-senha{position:relative;display:block}
 .ad-senha input{padding-right:130px !important}
 .ad-senha .ad-link{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:14px}
+.ad-galeria .ad-item-texto{grid-column:1/-1}
+.ad-texto-bloco{display:flex;flex-direction:column;gap:8px;padding:12px}
+.ad-texto-bloco input{font-weight:700 !important}
+button.ad-soltar{background:none;font:inherit;font-weight:600}
