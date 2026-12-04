@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 
-/* Barra flutuante: aparece quando a barra de idiomas da capa sai da tela.
+/* Barra flutuante: aparece quando a barra de idiomas da capa sai da tela
+   (e se esconde enquanto o formulário de orçamento está na tela).
    Ao rolar para baixo ela se recolhe (para não atrapalhar a leitura);
    reaparece ao rolar para cima ou quando a rolagem para por um instante. */
 export default function useDock(ref) {
@@ -13,7 +14,12 @@ export default function useDock(ref) {
 
     const mostrarBarra = () => {
       const seletor = document.querySelector('.hero-lang')
-      const mostrar = seletor ? seletor.getBoundingClientRect().bottom < 0 : false
+      /* some também enquanto o formulário de orçamento ocupa a tela (para não cobrir os campos) */
+      const form = document.getElementById('contato')
+      const r = form ? form.getBoundingClientRect() : null
+      const noFormulario = r ? r.top < window.innerHeight * 0.7 && r.bottom > window.innerHeight * 0.3 : false
+      document.body.classList.toggle('no-formulario', noFormulario)
+      const mostrar = (seletor ? seletor.getBoundingClientRect().bottom < 0 : false) && !noFormulario
       dock.classList.toggle('on', mostrar)
       dock.setAttribute('aria-hidden', String(!mostrar))
       return mostrar

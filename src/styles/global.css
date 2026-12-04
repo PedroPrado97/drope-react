@@ -1910,3 +1910,80 @@ html.lenis,html.lenis body{height:auto}
    (o redesenho tinha posto position:relative nele) */
 @media (max-width:900px){ .proc .proc-head{position:sticky !important;top:0;z-index:6} }
 .ct-aviso-dados{font-size:12px;line-height:1.45;opacity:.62;margin:2px 0 0}
+
+/* ===== Formulário de orçamento em 3 passos ===== */
+.ct-passos{gap:16px;min-height:min(560px,calc(100svh - 220px))}
+.ct-progresso{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.ct-progresso span{height:4px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden;position:relative}
+.ct-progresso span::after{content:"";position:absolute;inset:0;background:#6dc249;transform:scaleX(0);transform-origin:left;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.ct-progresso span.on::after{transform:scaleX(1)}
+.ct-corpo{display:flex;flex-direction:column;gap:14px;flex:1;animation:ctEntra .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes ctEntra{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+.ct-passo-n{margin:0;font-size:13px;font-weight:600;color:#6dc249}
+.ct-pergunta{margin:-6px 0 4px;font-size:clamp(24px,2.3vw,32px);font-weight:700;line-height:1.12;letter-spacing:-.025em;color:#f3f7f2}
+.ct-ajuda{margin:0;font-size:15px;line-height:1.55;color:#c3d0c7}
+.ct-passos .ct-campo{font-size:14px}
+.ct-passos .ct-campo input,.ct-passos .ct-campo textarea{font-size:16px;padding:14px 16px;border-radius:14px;background:rgba(0,0,0,.4);border-color:rgba(255,255,255,.14)}
+.ct-passos .ct-campo input:focus,.ct-passos .ct-campo textarea:focus{border-color:#6dc249;box-shadow:0 0 0 3px rgba(109,194,73,.2)}
+.ct-opcoes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ct-opcao{display:flex;flex-direction:column;gap:4px;text-align:left;padding:14px 16px;border-radius:16px;border:1px solid rgba(255,255,255,.12);background:rgba(0,0,0,.3);
+  color:#f3f7f2;font:inherit;cursor:pointer;transition:border-color .2s,background .2s,transform .15s;touch-action:manipulation}
+.ct-opcao strong{font-size:15px;font-weight:700;line-height:1.25}
+.ct-opcao span{font-size:13px;line-height:1.4;color:#a9b8ae}
+.ct-opcao:hover{border-color:rgba(109,194,73,.6);background:rgba(109,194,73,.06)}
+.ct-opcao:active{transform:scale(.98)}
+.ct-opcao.on{border-color:#6dc249;background:rgba(109,194,73,.14)}
+.ct-opcao:focus-visible,.ct-voltar:focus-visible,.ct-escolha:focus-visible,.ct-enviar:focus-visible{outline:2px solid #6dc249;outline-offset:3px}
+.ct-escolha{align-self:flex-start;display:inline-flex;gap:10px;align-items:center;padding:8px 14px;border-radius:999px;border:1px solid rgba(109,194,73,.5);background:rgba(109,194,73,.1);
+  color:#e6f5de;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.ct-escolha span{color:#6dc249;font-weight:500;text-decoration:underline;text-underline-offset:3px}
+.ct-acoes{display:flex;gap:10px;align-items:center}
+.ct-acoes .ct-enviar{margin-top:0;flex:1}
+.ct-voltar{padding:14px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:transparent;color:#e6efe8;font:inherit;font-size:15px;font-weight:600;cursor:pointer;transition:border-color .2s}
+.ct-voltar:hover{border-color:#6dc249}
+.ct-fim{align-items:flex-start}
+.ct-fim .ct-enviar{width:100%}
+.ct-fim-check{width:56px;height:56px;border-radius:50%;background:#6dc249;color:#0a0a0a;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;animation:ctPop .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes ctPop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+@media (max-width:900px){
+  .ct-passos{min-height:0}
+  .ct-opcoes{grid-template-columns:1fr}
+  .ct-opcao{padding:13px 15px}
+}
+@media (prefers-reduced-motion:reduce){.ct-corpo,.ct-fim-check{animation:none}.ct-progresso span::after{transition:none}}
+/* passos: mais compacto e sempre acima da barra fixa de baixo */
+.ct .ct-wrap{padding-bottom:clamp(120px,16vh,160px)}
+.ct-passos{min-height:0;gap:14px}
+.ct-opcoes{gap:8px}
+.ct-opcao{padding:11px 14px;gap:2px;border-radius:14px}
+.ct-opcao strong{font-size:14.5px}
+.ct-opcao span{font-size:12.5px;line-height:1.35}
+.ct-pergunta{margin:-6px 0 2px}
+@media (max-width:900px){
+  .ct .ct-wrap{padding-bottom:150px}
+  .ct-pergunta{font-size:26px}
+  .ct-opcao{padding:11px 14px}
+  .ct-opcao span{font-size:13px}
+}
+/* no celular, a bolinha de chat some enquanto a pessoa preenche o orçamento */
+@media (max-width:900px){ body.no-formulario .chat{opacity:0;pointer-events:none;transform:scale(.8);transition:opacity .25s,transform .25s} }
+.ct-voltar-seta{display:inline-flex;align-items:center;gap:8px}
+.ct-acoes .ct-enviar{white-space:nowrap}
+@media (max-width:900px){
+  .ct-voltar-seta{width:52px;height:52px;padding:0;justify-content:center;flex:0 0 auto;font-size:20px}
+  .ct-voltar-txt{display:none}
+}
+.ct-acoes .ct-enviar{min-width:0}
+.ct-passos{min-width:0;max-width:100%}
+.ct-fim-check{margin-bottom:6px}
+@media (max-width:900px){ .ct-acoes .ct-enviar{font-size:15px;padding-left:18px} }
+.ct-direita,.ct-card{min-width:0}
+@media (max-width:380px){
+  .ct-acoes{flex-direction:column-reverse;align-items:stretch}
+  .ct-acoes .ct-enviar{width:100%}
+  .ct-voltar-seta{width:auto;height:auto;padding:10px 16px;font-size:15px;align-self:flex-start}
+  .ct-voltar-txt{display:inline}
+  .ct .ct-wrap{padding-left:16px;padding-right:16px}
+  .ct-pergunta{font-size:23px}
+  .ct-opcao strong{font-size:14px}
+}
