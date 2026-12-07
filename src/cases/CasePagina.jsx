@@ -5,6 +5,23 @@ import './case.css'
 const WHATSAPP = 'https://api.whatsapp.com/send/?phone=5577999709584&text&type=phone_number&app_absent=0'
 const EMAIL = 'pedropradodesigner@gmail.com'
 
+/* Versão antiga (estática) de cada case. Se o banco não responder ou recusar a leitura,
+   a pessoa é levada para ela em vez de ver uma página vazia. */
+const PAGINA_ANTIGA = {
+  'brisa': '/brisa.html',
+  'atelie-alencar': '/atelie-alencar.html',
+  'rumo-livre-360': '/rumo.html',
+  'rancho-pardo': '/rancho.html',
+  'tiger-store': '/tiger.html',
+  'jeff-tattoo': '/jeff.html',
+  'italo-paiva-fotografia': '/italo.html',
+  'eu-amo-volei': '/eu-amo-volei.html',
+  'mentoria-atena': '/mentoria.html',
+  'printcast': '/printcast.html',
+  'raquel-ramos': '/raquel.html',
+  'supremefit-suplementos': '/supremefit.html',
+}
+
 /* Página de um case cadastrado pelo painel (/admin).
    Mesmo desenho das páginas antigas: capa, "Sobre o projeto", galeria, ficha e contato. */
 export default function CasePagina({ slug }) {
@@ -12,9 +29,13 @@ export default function CasePagina({ slug }) {
   const [aberta, setAberta] = useState(-1)
 
   useEffect(() => {
+    const semBanco = () => {
+      if (PAGINA_ANTIGA[slug]) window.location.replace(PAGINA_ANTIGA[slug])
+      else setP(null)
+    }
     supabase.from('projetos').select('*').eq('slug', slug).maybeSingle()
-      .then(({ data }) => setP(data || null))
-      .catch(() => setP(null))
+      .then(({ data, error }) => { if (data) setP(data); else semBanco(error) })
+      .catch(semBanco)
   }, [slug])
 
   useEffect(() => {
