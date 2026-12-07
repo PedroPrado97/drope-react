@@ -5,7 +5,7 @@ export const PROJETOS = [
     alt: "Brisa Beachwear & Fitwear",
     tipo: "Moda praia · Identidade visual",
     nome: "BRISA",
-    href: "/brisa.html",
+    href: "/case/brisa",
     ariaCase: "Ver case: Brisa Beachwear & Fitwear",
   },
   {
@@ -13,7 +13,7 @@ export const PROJETOS = [
     alt: "Ateliê Alencar",
     tipo: "Confeitaria artesanal · Identidade visual",
     nome: "ATELIÊ ALENCAR",
-    href: "/atelie-alencar.html",
+    href: "/case/atelie-alencar",
     ariaCase: "Ver case: Ateliê Alencar",
   },
   {
@@ -21,7 +21,7 @@ export const PROJETOS = [
     alt: "Rumo Livre 360°",
     tipo: "Turismo de aventura · Identidade visual",
     nome: "RUMO LIVRE 360°",
-    href: "/rumo.html",
+    href: "/case/rumo-livre-360",
     ariaCase: "Ver case: Rumo Livre 360°",
   },
   {
@@ -29,7 +29,7 @@ export const PROJETOS = [
     alt: "Rancho Pardo",
     tipo: "Alimentação · Identidade visual",
     nome: "RANCHO PARDO",
-    href: "/rancho.html",
+    href: "/case/rancho-pardo",
     ariaCase: "Ver case: Rancho Pardo",
   },
   {
@@ -37,7 +37,7 @@ export const PROJETOS = [
     alt: "Tiger Store",
     tipo: "Loja · Identidade visual",
     nome: "TIGER STORE",
-    href: "/tiger.html",
+    href: "/case/tiger-store",
     ariaCase: "Ver case: Tiger Store",
   },
 ]

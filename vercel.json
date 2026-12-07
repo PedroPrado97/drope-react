@@ -1,4 +1,66 @@
 {
+  "redirects": [
+    {
+      "source": "/brisa.html",
+      "destination": "/case/brisa",
+      "permanent": true
+    },
+    {
+      "source": "/atelie-alencar.html",
+      "destination": "/case/atelie-alencar",
+      "permanent": true
+    },
+    {
+      "source": "/rumo.html",
+      "destination": "/case/rumo-livre-360",
+      "permanent": true
+    },
+    {
+      "source": "/rancho.html",
+      "destination": "/case/rancho-pardo",
+      "permanent": true
+    },
+    {
+      "source": "/tiger.html",
+      "destination": "/case/tiger-store",
+      "permanent": true
+    },
+    {
+      "source": "/jeff.html",
+      "destination": "/case/jeff-tattoo",
+      "permanent": true
+    },
+    {
+      "source": "/italo.html",
+      "destination": "/case/italo-paiva-fotografia",
+      "permanent": true
+    },
+    {
+      "source": "/eu-amo-volei.html",
+      "destination": "/case/eu-amo-volei",
+      "permanent": true
+    },
+    {
+      "source": "/mentoria.html",
+      "destination": "/case/mentoria-atena",
+      "permanent": true
+    },
+    {
+      "source": "/printcast.html",
+      "destination": "/case/printcast",
+      "permanent": true
+    },
+    {
+      "source": "/raquel.html",
+      "destination": "/case/raquel-ramos",
+      "permanent": true
+    },
+    {
+      "source": "/supremefit.html",
+      "destination": "/case/supremefit-suplementos",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/((?!.*\\.).*)",
