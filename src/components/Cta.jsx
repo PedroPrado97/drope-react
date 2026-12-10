@@ -6,7 +6,7 @@ import { registrarClique } from '../lib/rastreio.js'
 /* CTA: conversa em 3 passos curtos sobre o vídeo de fundo.
    1) nome e WhatsApp  2) o que a pessoa procura  3) sobre o negócio → abre o WhatsApp do estúdio.
    Tudo que é preenchido fica guardado no painel do estúdio, mesmo se a pessoa não enviar. */
-export const WHATSAPP_NUMERO = '5577999709584'
+export const WHATSAPP_NUMERO = '5577992123818'
 
 const OPCOES = [
   { id: 'zero', titulo: 'Criar uma marca do zero', desc: 'Estratégia e identidade visual para um negócio novo.' },

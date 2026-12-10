@@ -17,7 +17,7 @@ export default function Contato() {
         <a href={"mailto:pedropradodesigner@gmail.com"}>
           {"pedropradodesigner@gmail.com"}
         </a>
-        <a href={"https://api.whatsapp.com/send/?phone=5577999709584&text&type=phone_number&app_absent=0"} target={"_blank"} rel={"noopener"}>
+        <a href={"https://api.whatsapp.com/send/?phone=5577992123818&text&type=phone_number&app_absent=0"} target={"_blank"} rel={"noopener"}>
           {t("WhatsApp")}
         </a>
         <a href={"https://www.instagram.com/drope.studio_/"} target={"_blank"} rel={"noopener"}>

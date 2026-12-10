@@ -3,7 +3,7 @@ import { supabase } from '../lib/supabase.js'
 import { CASES_ANTIGOS } from '../data/casesAntigos.js'
 import './case.css'
 
-const WHATSAPP = 'https://api.whatsapp.com/send/?phone=5577999709584&text&type=phone_number&app_absent=0'
+const WHATSAPP = 'https://api.whatsapp.com/send/?phone=5577992123818&text&type=phone_number&app_absent=0'
 const EMAIL = 'pedropradodesigner@gmail.com'
 
 
