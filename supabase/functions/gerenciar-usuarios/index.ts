@@ -3,7 +3,7 @@
 // conferida no banco com a mesma regra das outras telas (inclusive as duas etapas).
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
-const ORIGENS = ['https://dropestudio.vercel.app', 'http://localhost:4173', 'http://localhost:5173']
+const ORIGENS = ['https://dropestudio.com.br', 'https://www.dropestudio.com.br', 'https://dropestudio.vercel.app', 'http://localhost:4173', 'http://localhost:5173']
 
 function cors(req: Request) {
   const o = req.headers.get('origin') || ''

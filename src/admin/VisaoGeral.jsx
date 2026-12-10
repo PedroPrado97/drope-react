@@ -182,7 +182,7 @@ export default function VisaoGeral({ onVerPedidos, nome, acesso }) {
 
       <p className="ad-mudo ad-nota">
         Para saber de qual post ou lugar as pessoas vieram, use no link o final <code>?utm_source=nome</code>.
-        Ex.: <code>dropestudio.vercel.app/?utm_source=instagram-bio</code> aparece como “Instagram (bio)”.
+        Ex.: <code>dropestudio.com.br/?utm_source=instagram-bio</code> aparece como “Instagram (bio)”.
       </p>
     </main>
   )
